@@ -43,11 +43,15 @@ const message = await routa.messages.send({
 | --- | --- | --- |
 | `channel` | Sim | Id do canal (`chan_...`). |
 | `to` | Sim | Destinatário em E.164, por exemplo `+5581999999999`. O `+` inicial é opcional: `5581999999999` também funciona. |
-| `text` | Um entre `text` e `template` | Corpo da mensagem. |
+| `text` | Um entre `text` e `template` | Corpo da mensagem, com até 4096 caracteres. |
 | `template` | Um entre `text` e `template` | Veja [Enviar um template](/guides/send-template-message). |
 | `metadata` | Não | Até 20 pares chave-valor de texto, devolvidos na consulta e nos eventos. |
 
-Informe **exatamente um** entre `text` e `template`. Os dois juntos, ou nenhum, retornam `422 content_rejected`.
+Informe **um** entre `text` e `template`. Sem nenhum dos dois, a API retorna `422 content_rejected`.
+
+<Warning>
+  Não envie os dois juntos. A API não recusa a requisição: ela envia o template e ignora `text`.
+</Warning>
 
 ## Resposta
 
@@ -96,8 +100,9 @@ O SDK gera e reutiliza a chave automaticamente. Detalhes em [Idempotência](/rel
 | `404` | `channel_not_found` | O canal não existe neste projeto. |
 | `409` | `idempotency_in_progress` | Há uma requisição idêntica em andamento. Tente de novo após `Retry-After`. |
 | `422` | `channel_inactive` | O canal não está `active`. |
+| `422` | `request_invalid` | Um campo falta ou está fora do formato. `error.param` diz qual. |
 | `422` | `invalid_recipient` | O número não existe no país informado. |
-| `422` | `content_rejected` | Corpo inválido, por exemplo `text` e `template` juntos. |
+| `422` | `content_rejected` | Conteúdo inválido, por exemplo um `text` vazio ou nem `text` nem `template`. |
 | `429` | `rate_limit_exceeded` | Limite de requisições. Aguarde `Retry-After`. |
 | `429` | `channel_backlog_exceeded` | O canal tem uma fila de envio acima da capacidade. Tente de novo em instantes. |
 
