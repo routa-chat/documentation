@@ -68,7 +68,7 @@ Every text changes in both languages, in the same change. When you add a page:
 3. In the English page, point internal links to `/en/...`.
 4. Run the checks above.
 
-Automatic redirection by browser language is a Mintlify dashboard setting (**Language routing**), not part of this repository. It stays off: the website and the dashboard link to the right language.
+Automatic redirection by browser language is a Mintlify dashboard setting (**Language routing**), not part of this repository. Keep it off: the website and the dashboard should link to the address of their reader's language (`https://docs.routa.chat` or `https://docs.routa.chat/en`).
 
 ## Updating the API reference
 
