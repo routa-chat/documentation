@@ -14,7 +14,7 @@ description: "Submeta templates com cabeçalho, rodapé e botões, envie o arqui
 
 ## Submeter um template
 
-Um template só com corpo precisa de `channel`, `name`, `language`, `category` e `bodyText`.
+Um template só com corpo precisa de `channel`, `name`, `language`, `category` e `bodyText`. Quando o corpo tem variável, ele precisa também de `variableExamples`.
 
 ```ts
 const template = await routa.templates.submit({
@@ -23,12 +23,35 @@ const template = await routa.templates.submit({
   language: 'pt_BR',
   category: 'utility',
   bodyText: 'Olá {{1}}! Seu pedido {{2}} foi confirmado.',
+  variableExamples: ['Ana', '1234'], // {{1}} e depois {{2}}
 })
 
 console.log(template.id, template.status) // "tmpl_...", "submitted"
 ```
 
+O `language` é o código que o WhatsApp usa, como `pt_BR`, `en_US` ou `en`. A região é unida com sublinhado: `pt_BR`, e não `pt-BR`.
+
 A resposta traz `status: 'submitted'`, **não** `approved`. A Routa registra o template primeiro e o envia ao provedor depois, e o provedor decide no tempo dele. Acompanhe o resultado pelos eventos `template.*`, por [webhooks](/sdk/webhooks) ou por `routa.events.list()`.
+
+## Variáveis e exemplos
+
+A API exige um exemplo para **toda** variável. Os campos existem a partir da versão 0.5.0.
+
+| Onde está a variável | Campo | O que vai nele |
+| --- | --- | --- |
+| Corpo | `variableExamples` | Um item por variável, o primeiro para `{{1}}`: vale a ordem dos números, não a ordem no texto. |
+| Cabeçalho de texto | `components.header.example` | O exemplo do `{{1}}` do cabeçalho. |
+| Botão de URL | `example` no botão | **Só o valor** que entra no lugar de `{{1}}`, e não a URL inteira. |
+
+Um exemplo não pode ser vazio nem só com espaços, e quem não tem variável não leva exemplo. Um cabeçalho de mídia, um botão `quick_reply` e um `phone_number` não têm variável, então os tipos não aceitam `example` neles. Veja [Exemplos das variáveis](/concepts/templates#exemplos-das-variáveis).
+
+<Warning>
+  Use valores inventados. Os exemplos são guardados com o template, devolvidos pela API e enviados em eventos `template.*` e webhooks, então não coloque neles dado pessoal nem token real.
+</Warning>
+
+<Note>
+  Uma versão anterior à 0.5.0 não tem esses campos e descarta um valor passado mesmo assim. Por isso, a API recusa o `submit()` de um template com variável, com `422 template_variables_invalid`. [Atualize o SDK](/sdk/upgrading).
+</Note>
 
 ## Componentes
 
@@ -41,27 +64,33 @@ const template = await routa.templates.submit({
   language: 'pt_BR',
   category: 'utility',
   bodyText: 'Seu pedido {{1}} foi enviado.',
+  variableExamples: ['1234'],
   components: {
     header: { kind: 'text', text: 'Pedido a caminho' },
     footer: { text: 'Responda SAIR para não receber mais' },
     buttons: [
-      { kind: 'url', text: 'Acompanhar', url: 'https://exemplo.com/pedidos/{{1}}' },
+      {
+        kind: 'url',
+        text: 'Acompanhar',
+        url: 'https://exemplo.com/pedidos/{{1}}',
+        example: '1234', // só o valor
+      },
       { kind: 'phone_number', text: 'Ligar', phoneNumber: '+5581999999999' },
     ],
   },
 })
 ```
 
-Cada parte é uma união por `kind`. Por isso, um botão `url` sem `url`, ou um cabeçalho `media` sem `mediaId`, não compila.
+Cada parte é uma união por `kind`. Por isso, um botão `url` sem `url`, um cabeçalho `media` sem `mediaId` ou um `quick_reply` com `example` não compilam.
 
 | Parte | Formato |
 | --- | --- |
-| Cabeçalho de texto | `{ kind: 'text', text }` |
+| Cabeçalho de texto | `{ kind: 'text', text, example? }`. `example` quando `text` tem `{{1}}`. |
 | Cabeçalho de mídia | `{ kind: 'media', mediaId }` |
 | Rodapé | `{ text }` |
 | Botão de resposta rápida | `{ kind: 'quick_reply', text }` |
 | Botão de telefone | `{ kind: 'phone_number', text, phoneNumber }` |
-| Botão de URL | `{ kind: 'url', text, url }` |
+| Botão de URL | `{ kind: 'url', text, url, example? }`. `example` quando `url` tem `{{1}}`. |
 
 O SDK confere só o **formato**. Tamanhos, a quantidade de botões, os formatos de URL e de telefone e as regras do WhatsApp são da API, que responde `422` com o campo com problema. Veja as regras em [Templates](/concepts/templates).
 
@@ -83,6 +112,7 @@ const template = await routa.templates.submit({
   language: 'pt_BR',
   category: 'marketing',
   bodyText: 'Confira as ofertas da semana, {{1}}!',
+  variableExamples: ['Ana'],
   components: {
     header: { kind: 'media', mediaId: media.id },
   },
@@ -90,6 +120,8 @@ const template = await routa.templates.submit({
 ```
 
 O envio é síncrono: o `TemplateMedia` já pode ser usado. A API deriva o `format` do `contentType`.
+
+Esse arquivo é a amostra que o WhatsApp analisa. Para enviar o template, suba o arquivo da mensagem com [`media.upload()`](/sdk/media) e passe o `id` em `headerParameter.mediaId`. Veja [Enviar um template](/sdk/messages#enviar-um-template).
 
 | `contentType` | `format` | Tamanho máximo |
 | --- | --- | --- |
@@ -123,6 +155,7 @@ console.log(template.bodyText, template.components?.buttons?.length ?? 0)
 | Campo | Tipo | Descrição |
 | --- | --- | --- |
 | `bodyText` | `string \| null` | O corpo, com `{{1}}`, `{{2}}`. É `null` só em um template importado que a Routa não reproduz (`readOnly`). |
+| `variables` | `TemplateVariable[]` | Uma entrada por variável do corpo: `index` e, quando existe, `example`. |
 | `components` | `TemplateComponents` | Cabeçalho, rodapé e botões. Ausente quando não há nenhum. |
 | `status` | `TemplateStatus` | `draft`, `submitted`, `pending`, `approved`, `rejected`, `paused`, `disabled` ou `failed`. |
 | `rejectionReason` | `TemplateRejectionReason \| null` | Só quando o status é `rejected`. |
@@ -135,6 +168,8 @@ console.log(template.bodyText, template.components?.buttons?.length ?? 0)
 | `unsupportedComponents` | `TemplateUnsupportedComponent[]` | Por que o template é `readOnly`. Vazio nos demais. |
 
 Os campos novos da 0.3.0 são `bodyText`, `components`, `failureCode`, `failureDetail`, `deletionRequested`, `deletionFailureDetail`, `origin`, `readOnly` e `unsupportedComponents`.
+
+A partir da 0.5.0, os exemplos voltam em `variables[].example`, `components.header.example` e `components.buttons[].example`. A chave fica ausente quando não há exemplo, como em um template antigo. Em um template importado, o exemplo é o que o WhatsApp guarda, então o de um botão pode ser uma URL inteira.
 
 ### Tratar o status
 
@@ -166,7 +201,8 @@ A API recusa uma submissão inválida com um destes erros. O SDK os lança como 
 | --- | --- | --- |
 | `422` | `template_name_invalid` | `name` |
 | `422` | `template_components_invalid` | `body_text`, `components.header`, `components.footer` ou `components.buttons` |
-| `422` | `template_variables_invalid` | n/d |
+| `422` | `template_variables_invalid` | `variable_examples`, `variable_examples.<posição>`, `components.header.example` ou `components.buttons.<posição>.example` em um erro de exemplo. Nenhum nos demais. |
+| `422` | `request_invalid`: um campo falta ou tem o tipo errado | O campo, quando a API consegue apontá-lo |
 | `422` | `capability_unsupported` (o canal não envia templates) | n/d |
 | `422` | `template_media_invalid` (no `uploadMedia()`) | n/d |
 | `404` | `template_media_not_found`: o `mediaId` não existe **neste projeto** | n/d |
@@ -174,6 +210,8 @@ A API recusa uma submissão inválida com um destes erros. O SDK os lança como 
 | `403` | `insufficient_scope`: a chave não tem `templates:write` | n/d |
 
 - O `param` de `template_components_invalid` nomeia o **componente**, não o item dentro dele. Não existe algo como `components.buttons.0.url`. A `message` diz o que está errado.
+- `param` usa os nomes da API (`variable_examples`, e não `variableExamples`), com posições a partir de 0: `variable_examples.1` é o exemplo de `{{2}}`.
+- Em `template_variables_invalid`, `error.details?.['reason']` diz o caso. Veja [os motivos](/errors/error-codes#motivos-de-cada-código).
 - A API reporta o primeiro problema que encontra, então corrigir um pode revelar o próximo.
 - A API confere o canal antes da mídia: um canal desconhecido esconde um `mediaId` inválido.
 - Um arquivo com mais de 100 MiB recebe `413 payload_too_large`, como um `RoutaApiError` base. Ele não é retentado.
