@@ -1,16 +1,16 @@
 ---
 title: "Enviar um template"
-description: "Submeta um template com os exemplos das variáveis, aguarde a aprovação e envie-o com os parâmetros do corpo, do cabeçalho e dos botões."
+description: "Crie um template com os exemplos das variáveis, aguarde a aprovação e envie-o com os parâmetros do corpo, do cabeçalho e dos botões."
 ---
 
 Use um template para enviar uma mensagem aprovada pelo WhatsApp, com valores variáveis preenchidos por você. Para entender o ciclo de aprovação, veja [Templates](/concepts/templates).
 
 <Note>
-  Escopos necessários: `templates:write` para submeter, `templates:read` para consultar e `messages:write` para enviar. Para um cabeçalho de mídia, você também precisa de `media:write`.
+  Escopos necessários: `templates:write` para criar, `templates:read` para consultar e `messages:write` para enviar. Para um cabeçalho de mídia, você também precisa de `media:write`.
 </Note>
 
 <Steps>
-  <Step title="Submeta o template">
+  <Step title="Crie o template">
     Envie um exemplo para cada variável em `variable_examples`. O primeiro item é o exemplo de `{{1}}`.
 
     <CodeGroup>
@@ -61,7 +61,7 @@ Use um template para enviar uma mensagem aprovada pelo WhatsApp, com valores var
       -H "Authorization: Bearer $ROUTA_API_KEY"
     ```
 
-    - Se o template for **rejeitado** (`rejected`), `rejection_reason` indica o motivo. Corrija e submeta de novo com outro nome, ou edite o template no painel.
+    - Se o template for **rejeitado** (`rejected`), `rejection_reason` indica o motivo. Corrija e crie outro template com um nome diferente, ou edite o template no painel.
     - Se a **submissão falhar** (`failed`), a Routa não conseguiu enviar o template ao provedor. `failure_code` indica o motivo, e `failure_detail` traz a frase do provedor, quando houver. Pela API, você não reenvia: crie o template de novo. No painel, é possível editar e reenviar. Veja [Quando a submissão falha](/concepts/templates#quando-a-submissão-falha).
   </Step>
   <Step title="Envie com parâmetros">
@@ -243,7 +243,7 @@ A Routa valida o template no aceite, então estes erros voltam na hora:
 | `media_content_type_rejected` | `422` | O tipo do arquivo não combina com o formato do cabeçalho. |
 | `request_invalid` | `422` | Um campo falta ou tem o tipo errado. `error.param` diz qual, como `template.button_parameters.0.index`. |
 
-Ao **submeter**, a Routa também recusa na hora um nome, um corpo, um cabeçalho ou botões que o WhatsApp rejeitaria, e uma variável sem exemplo (`template_name_invalid`, `template_variables_invalid` e `template_components_invalid`). Veja [Regras de validação no aceite](/concepts/templates#regras-de-validação-no-aceite).
+Ao **criar** o template, a Routa também recusa na hora um nome, um corpo, um cabeçalho ou botões que o WhatsApp rejeitaria, e uma variável sem exemplo (`template_name_invalid`, `template_variables_invalid` e `template_components_invalid`). Veja [Regras de validação no aceite](/concepts/templates#regras-de-validação-no-aceite).
 
 <Info>
   No SDK, `variableExamples`, `example`, `headerParameter` e `buttonParameters` existem a partir da versão 0.5.0. Uma versão anterior não envia os exemplos, e a API recusa o `submit()` de um template com variável. Veja [Atualizar o SDK](/sdk/upgrading). `components` e `templates.uploadMedia()` existem desde a 0.3.0. Veja [Templates no SDK](/sdk/templates) e [Componentes ricos](/concepts/templates#componentes-ricos).
