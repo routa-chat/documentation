@@ -1,9 +1,39 @@
 ---
 title: "Atualizar o SDK"
-description: "O que muda ao atualizar o @routa-chat/sdk para a 0.3.0 e, antes dela, para a 0.2.0: o que deixa de compilar e como migrar."
+description: "O que muda ao atualizar o @routa-chat/sdk, da 0.2.0 à 0.5.0: o que deixa de funcionar ou de compilar e como migrar."
 ---
 
 O SDK é 0.x. Uma mudança em um tipo público sai como uma versão minor. Nada foi removido nem renomeado na 0.3.0. A lista completa está no [CHANGELOG](https://github.com/routa-chat/routa-nodejs-sdk/blob/master/CHANGELOG.md).
+
+## Da 0.4.0 para a 0.5.0
+
+A 0.5.0 acrescenta os exemplos das variáveis de um template e os parâmetros de cabeçalho e de botão de um envio. Os campos novos são opcionais nos tipos.
+
+<Warning>
+  A API exige um exemplo para cada variável de um template. Uma versão anterior à 0.5.0 não tem o campo e descarta um valor passado mesmo assim, então `templates.submit()` de um template com variável recebe `422 template_variables_invalid`. Atualize o SDK e envie os exemplos.
+</Warning>
+
+```ts
+await routa.templates.submit({
+  channel: 'chan_...',
+  name: 'pedido_enviado',
+  language: 'pt_BR',
+  category: 'utility',
+  bodyText: 'Seu pedido {{1}} foi enviado.',
+  variableExamples: ['1234'], // novo, um por variável do corpo
+})
+```
+
+### O que é novo
+
+- **Exemplos.** `variableExamples` em [`templates.submit()`](/sdk/templates#variáveis-e-exemplos) e `example` no cabeçalho de texto e no botão de URL.
+- **Envio de template.** `headerParameter` e `buttonParameters` em [`messages.send()`](/sdk/messages#enviar-um-template).
+- **Leitura.** `header_parameter` e `button_parameters` no conteúdo de uma mensagem, e `example` em `template.variables`, no cabeçalho de texto e no botão de URL.
+- **Tipos novos exportados.** `SendMessageTemplateHeaderParameter`, `SendMessageTemplateButtonParameter`, `MessageTemplateHeaderParameter` e `MessageTemplateButtonParameter`.
+
+## Da 0.3.0 para a 0.4.0
+
+A [API de parceiros](/sdk/partner#receber-os-eventos-de-todos-os-clientes), experimental, ganha `partner.webhook.constructEvent()`, que verifica uma entrega do webhook da organização sem uma instância de `Routa`.
 
 ## Da 0.2.0 para a 0.3.0
 
