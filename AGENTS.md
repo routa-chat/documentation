@@ -28,6 +28,7 @@ Use the same Portuguese term everywhere.
 | chave de parceiro | partner token, chave de API (when you mean `rt_partner_…`) |
 | link assinado | magic link, link de convite |
 | cliente (do parceiro) | tenant, usuário final |
+| criar template | submeter template (como nome da ação) |
 
 - Keep API identifiers, field names, error codes and event types in English and in code formatting: `message.delivered`, `channel_inactive`, `Idempotency-Key`.
 - Write `WhatsApp`, `Routa`, `MultiON`, `Meta` as shown.
