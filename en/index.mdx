@@ -1,0 +1,78 @@
+---
+title: "Introduction"
+description: "Routa is messaging infrastructure for WhatsApp: one consistent REST API to send and receive messages without dealing with the complexity of the provider."
+---
+
+Routa is a developer platform that makes customer communication simple to integrate and reliable to run. Its first product, **Routa Messaging**, gives you a single API to send and receive WhatsApp messages, without exposing you to provider authentication, webhooks, templates, rate limits, retries or vendor-specific payloads.
+
+<Note>
+  Send your first WhatsApp message in under 30 seconds. Follow the [Quickstart](/en/quickstart).
+</Note>
+
+```ts
+import { Routa } from '@routa-chat/sdk'
+
+const routa = new Routa({ apiKey: process.env.ROUTA_API_KEY! })
+
+await routa.messages.send({
+  channel: 'chan_...',
+  to: '+5581999999999',
+  text: 'Hi! Your order is confirmed.',
+})
+```
+
+## What Routa solves
+
+<CardGroup cols={2}>
+  <Card title="Send and receive" icon="paper-plane">
+    A single `POST /v1/messages` call sends text or templates. Inbound messages arrive as normalized events.
+  </Card>
+  <Card title="Trackable delivery" icon="route">
+    Every message goes through an explicit lifecycle: `accepted`, `sent`, `delivered`, `read` or `failed`.
+  </Card>
+  <Card title="Reliable webhooks" icon="webhook">
+    HMAC-signed events, delivered at least once, with retries, replay and a way to query the events you missed.
+  </Card>
+  <Card title="Built-in idempotency" icon="shield-check">
+    Send the `Idempotency-Key` header and a network retry never creates a second message.
+  </Card>
+</CardGroup>
+
+## How Routa works
+
+Routa sits between your application and the messaging provider. The provider is an internal detail: the public API never exposes its payloads or its error codes.
+
+```text
+Your application  ──►  Routa API  ──►  Provider (WhatsApp Cloud API)  ──►  WhatsApp  ──►  End customer
+        ▲                  │
+        └── webhooks ◄─────┘   normalized events: message.sent, message.delivered, message.read…
+```
+
+Two ideas shape the API:
+
+- **Accepted is not delivered.** `POST /v1/messages` responds `202 Accepted` once the message is durably stored. Delivery is asynchronous, and you follow each step through [webhooks](/en/webhooks/overview) or `GET /v1/events`.
+- **Nothing is lost silently.** Routa absorbs rate limits, queues, provider failures and retries. Permanent failures become events you can observe.
+
+## Where to start
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/en/quickstart">
+    Create an API key and send your first message.
+  </Card>
+  <Card title="Authentication" icon="key" href="/en/authentication">
+    API keys, scopes and security best practices.
+  </Card>
+  <Card title="API reference" icon="code" href="/en/api-reference/introduction">
+    Base URL, formats, pagination, errors and every endpoint.
+  </Card>
+  <Card title="Node.js SDK" icon="node-js" href="/en/sdk/overview">
+    The official TypeScript client, with strict types and automatic retries.
+  </Card>
+  <Card title="Partners" icon="handshake" href="/en/partners/overview">
+    For platforms that resell WhatsApp: one project per customer and a link to connect the number.
+  </Card>
+</CardGroup>
+
+## What Routa is not
+
+Routa is infrastructure. It is not a CRM, an agency, a chatbot builder, a marketing platform or a thin provider wrapper. MultiON products, including its CRM, use the same public contracts as any other customer.
