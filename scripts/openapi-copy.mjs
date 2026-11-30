@@ -31,7 +31,7 @@ export const COPY = {
     { name: 'Mensagens', description: 'Envie, consulte e liste mensagens.' },
     { name: 'Eventos', description: 'Consulte o log de eventos normalizados.' },
     { name: 'Webhooks', description: 'Gerencie endpoints de webhook, segredos e entregas.' },
-    { name: 'Templates', description: 'Submeta e consulte templates de WhatsApp.' },
+    { name: 'Templates', description: 'Crie e consulte templates de WhatsApp.' },
     { name: 'Mídia', description: 'Envie e obtenha arquivos de mídia.' },
     { name: 'Uso', description: 'Consulte o uso medido do projeto.' },
     { name: 'Identidade', description: 'Identifique a chave de API em uso.' },
@@ -294,7 +294,7 @@ export const COPY = {
       id: 'createTemplate',
       tag: 'Templates',
       scope: 'templates:write',
-      summary: 'Submeter template',
+      summary: 'Criar template',
       statuses: {
         404: 'O recurso não existe ou pertence a outro projeto (`channel_not_found`, `template_media_not_found`)',
         422: 'Requisição inválida (`request_invalid`, `capability_unsupported`, `template_name_invalid`, `template_variables_invalid`, `template_components_invalid`)',
@@ -381,7 +381,7 @@ const template = await routa.templates.submit({
       scope: 'templates:write',
       summary: 'Enviar mídia de cabeçalho',
       description:
-        'Envia uma imagem, um vídeo ou um documento para usar como cabeçalho de um template. Envie os bytes do arquivo **diretamente no corpo**, com o `Content-Type` do arquivo. O formato é deduzido do tipo.\n\n| Formato | Tipos aceitos | Tamanho máximo |\n| --- | --- | --- |\n| `image` | `image/jpeg`, `image/png` | 5 MB |\n| `video` | `video/mp4` | 16 MB |\n| `document` | `application/pdf` | 100 MB |\n\nUse o `id` retornado em `components.header.media_id` ao submeter o template.\n\nEste arquivo é a amostra que o WhatsApp analisa. Ele não é reaproveitado no envio: cada mensagem leva o próprio arquivo, enviado por [`POST /v1/media`](/api-reference/endpoint/media/upload).',
+        'Envia uma imagem, um vídeo ou um documento para usar como cabeçalho de um template. Envie os bytes do arquivo **diretamente no corpo**, com o `Content-Type` do arquivo. O formato é deduzido do tipo.\n\n| Formato | Tipos aceitos | Tamanho máximo |\n| --- | --- | --- |\n| `image` | `image/jpeg`, `image/png` | 5 MB |\n| `video` | `video/mp4` | 16 MB |\n| `document` | `application/pdf` | 100 MB |\n\nUse o `id` retornado em `components.header.media_id` ao criar o template.\n\nEste arquivo é a amostra que o WhatsApp analisa. Ele não é reaproveitado no envio: cada mensagem leva o próprio arquivo, enviado por [`POST /v1/media`](/api-reference/endpoint/media/upload).',
       requestBody: {
         required: true,
         description: 'Os bytes do arquivo, com o `Content-Type` do arquivo (por exemplo `image/png`).',
@@ -742,7 +742,7 @@ const template = await routa.templates.submit({
       failure_detail: { description: 'Só quando `status` é `failed` e o provedor explicou o motivo: a frase dele, escrita para uma pessoa e muitas vezes no idioma da conta. É texto informativo. Nunca compare com ele, use `failure_code`. `null` nos demais casos.', example: null },
       deletion_requested: { description: '`true` desde que uma exclusão foi aceita (feita no painel) até a Routa terminar de apagar o template no WhatsApp. Nesse intervalo o template não pode ser usado para enviar e uma mensagem que o cita retorna `422 template_not_sendable`. `false` nos demais casos.', example: false },
       deletion_failure_detail: { description: 'Por que a última exclusão terminou sem apagar o template, na frase do provedor quando ele a deu. É texto informativo. `null` quando nenhuma exclusão falhou.', example: null },
-      origin: { description: 'Quem criou o template: `routa` para um template submetido pela Routa, `provider` para um que já existia no WhatsApp e foi importado.', example: 'routa' },
+      origin: { description: 'Quem criou o template: `routa` para um template criado pela Routa, `provider` para um que já existia no WhatsApp e foi importado.', example: 'routa' },
       read_only: { description: '`true` para um template importado que a Routa não consegue reproduzir. Enviar uma mensagem com ele retorna `422 template_not_sendable`. Sempre `false` quando `origin` é `routa`.', example: false },
       unsupported_components: { description: 'Componentes de um template importado que a Routa não consegue reproduzir. Vazia quando `read_only` é `false`.', example: [] },
       created_at: { description: 'Quando o template foi criado.', example: TS },
