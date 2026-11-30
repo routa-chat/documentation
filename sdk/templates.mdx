@@ -1,9 +1,9 @@
 ---
 title: "Templates"
-description: "Submeta templates com cabeçalho, rodapé e botões, envie o arquivo de um cabeçalho de mídia e acompanhe a aprovação com o SDK."
+description: "Crie templates com cabeçalho, rodapé e botões, envie o arquivo de um cabeçalho de mídia e acompanhe a aprovação com o SDK."
 ---
 
-`routa.templates` submete templates para aprovação, envia o arquivo de um cabeçalho de mídia, consulta e lista templates. Para o ciclo de vida, os status e as regras do WhatsApp, veja [Templates](/concepts/templates).
+`routa.templates` cria templates, envia o arquivo de um cabeçalho de mídia, consulta e lista templates. Para o ciclo de vida, os status e as regras do WhatsApp, veja [Templates](/concepts/templates).
 
 | Método | Endpoint | Escopo |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ description: "Submeta templates com cabeçalho, rodapé e botões, envie o arqui
 | `retrieve(id)` | [`GET /v1/templates/{id}`](/api-reference/endpoint/templates/retrieve) | `templates:read` |
 | `list(params)` | [`GET /v1/templates`](/api-reference/endpoint/templates/list) | `templates:read` |
 
-## Submeter um template
+## Criar um template
 
 Um template só com corpo precisa de `channel`, `name`, `language`, `category` e `bodyText`. Quando o corpo tem variável, ele precisa também de `variableExamples`.
 
@@ -195,7 +195,7 @@ Veja os valores de `failureCode` e o que cada um significa em [Quando a submiss�
 
 ## Erros
 
-A API recusa uma submissão inválida com um destes erros. O SDK os lança como `RoutaInvalidRequestError`, com o campo `param` quando a API informa.
+A API recusa a criação de um template inválido com um destes erros. O SDK os lança como `RoutaInvalidRequestError`, com o campo `param` quando a API informa.
 
 | Status | `code` | `param` |
 | --- | --- | --- |
@@ -235,7 +235,7 @@ try {
 `POST /v1/templates` e `POST /v1/templates/media` não leem `Idempotency-Key`, então o SDK não envia uma. O cliente ainda retenta uma falha de rede ou um `5xx`. Se a primeira tentativa já tinha sido registrada e só a resposta se perdeu, a retentativa cria um segundo template com o mesmo nome (com outro `tmpl_...`), que o provedor pode recusar como duplicado. No upload, ela guarda o arquivo duas vezes.
 
 <Warning>
-  Configure `maxRetries: 0` no cliente se um duplicado importa mais do que a resistência a uma conexão instável. Depois de um erro cuja resposta você não leu, use `templates.list()` antes de submeter de novo.
+  Configure `maxRetries: 0` no cliente se um duplicado importa mais do que a resistência a uma conexão instável. Depois de um erro cuja resposta você não leu, use `templates.list()` antes de criar de novo.
 </Warning>
 
 ## O que o SDK não faz
