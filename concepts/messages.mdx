@@ -92,6 +92,8 @@ Se o provedor falha de forma transitória, a Routa tenta de novo sozinha, com es
 | `invalid_recipient` | O destinatário não é um número que o WhatsApp consegue alcançar. |
 | `session_expired` | A janela de 24 horas de atendimento terminou. Fora dela, só um [template](/concepts/templates) aprovado pode iniciar a conversa. |
 | `content_rejected` | O provedor recusou o conteúdo ou os parâmetros da mensagem. |
+| `media_unavailable` | Um arquivo da mensagem, como o do cabeçalho de um template, deixou de estar disponível antes do envio. Não há retentativa: envie o arquivo de novo com [`POST /v1/media`](/api-reference/endpoint/media/upload) e crie outra mensagem. |
+| `provider_payment_issue` | O WhatsApp recusou o envio por um problema na forma de pagamento da conta do WhatsApp Business, como a falta de um método de pagamento, um limite de crédito excedido ou uma conta sem moeda ou fuso horário configurado. Não há retentativa e o canal continua como estava. Só o dono da conta resolve isso, no WhatsApp. A falha pode chegar depois de `sent`. |
 | `unsupported_by_app` | O número do canal também está no app do WhatsApp Business e o provedor não conseguiu entregar a mensagem. Pode ocorrer na primeira mensagem ou com um aparelho vinculado que ele não suporta. Não há retentativa: abra o app e confirme a conversa. |
 | `provider_auth_failed` | O provedor recusou a credencial do canal ou restringiu a conta. Verifique o canal no painel. |
 | `provider_unavailable` | O provedor ficou indisponível. |
@@ -141,7 +143,7 @@ O campo `content` é um objeto discriminado por `type`.
 | `type` | Campos | Observações |
 | --- | --- | --- |
 | `text` | `body` | Mensagem de texto. |
-| `template` | `template_id`, `body_parameters` | Template aprovado. Veja [Templates](/concepts/templates). |
+| `template` | `template_id`, `body_parameters`, `header_parameter?`, `button_parameters?` | Template aprovado. Veja [Conteúdo de um template](#conteúdo-de-um-template). |
 | `image` | `media_id`, `caption?` | Imagem. |
 | `document` | `media_id`, `filename?`, `caption?` | Documento. |
 | `audio` | `media_id` | Áudio. |
@@ -155,6 +157,27 @@ O campo `content` é um objeto discriminado por `type`.
   Hoje `POST /v1/messages` envia apenas `text` e `template`. Os demais tipos, com exceção de `reaction`, aparecem em mensagens recebidas e no histórico, e você pode lê-los normalmente. Para baixar a mídia de uma mensagem, use o `media_id` em [`GET /v1/media/{id}`](/api-reference/endpoint/media/retrieve).
 </Info>
 
+### Conteúdo de um template
+
+O conteúdo guarda os valores como você os enviou:
+
+```json
+{
+  "type": "template",
+  "template_id": "tmpl_01J8...",
+  "body_parameters": ["Ana", "1234"],
+  "header_parameter": { "media_id": "med_01J8...", "filename": "fatura.pdf" },
+  "button_parameters": [{ "index": 1, "text": "1234" }]
+}
+```
+
+| Campo | Descrição |
+| --- | --- |
+| `header_parameter` | `{ "text" }`, o valor da variável do cabeçalho, ou `{ "media_id", "filename"? }`, o arquivo de um cabeçalho de mídia. Nunca uma URL. |
+| `button_parameters` | Um item `{ "index", "text" }` por botão de URL com variável. `index` é a posição do botão no template, a partir de 0. |
+
+As duas chaves ficam ausentes quando o template não pede nada ali, e em mensagens antigas. Veja [Cabeçalho e botões](/guides/send-template-message#cabeçalho-e-botões).
+
 ## Validação no aceite
 
 A Routa valida a mensagem **no momento do aceite**, não no despacho. Isso transforma problemas previsíveis em um erro imediato `422`, em vez de um `message.failed` segundos depois:
@@ -162,7 +185,9 @@ A Routa valida a mensagem **no momento do aceite**, não no despacho. Isso trans
 - O canal precisa estar `active` (`channel_inactive`).
 - O canal precisa suportar o tipo de conteúdo (`capability_unsupported`).
 - O destinatário precisa ser um número válido (`invalid_recipient`).
-- Um template precisa estar aprovado, poder ser enviado e ter o número certo de parâmetros (`template_not_approved`, `template_paused`, `template_not_sendable`, `content_rejected`).
-- Informe exatamente um entre `text` e `template` (`content_rejected`).
+- Um template precisa estar aprovado e poder ser enviado (`template_not_approved`, `template_paused`, `template_not_sendable`).
+- Os parâmetros do corpo, do cabeçalho e dos botões precisam ser exatamente os que o template pede (`content_rejected`).
+- O arquivo de um cabeçalho de mídia precisa ser deste projeto, estar disponível e ter um tipo aceito (`media_not_found`, `media_not_ready`, `media_content_type_rejected`).
+- Informe `text` ou `template`. Sem nenhum dos dois, a API responde `content_rejected`. Com os dois, ela envia o template e ignora `text`.
 
 Veja todos os códigos em [Códigos de erro](/errors/error-codes).
