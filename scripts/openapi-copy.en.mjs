@@ -30,8 +30,8 @@ export const COPY = {
     crmUrl: 'https://crm.example.com',
     orderPath: 'orders',
     imageFile: 'image.png',
-    customerName: "Joe's Store",
-    customerNewName: "Joe's Store Ltd",
+    customerName: 'Acme Store',
+    customerNewName: 'Acme Store Ltd',
   },
 
   info: {
