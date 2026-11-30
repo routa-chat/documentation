@@ -115,8 +115,12 @@ export const COPY = {
       tag: 'Mensagens',
       scope: 'messages:write',
       summary: 'Enviar mensagem',
+      statuses: {
+        404: 'O recurso não existe ou pertence a outro projeto (`channel_not_found`, `template_not_found`, `media_not_found`)',
+        422: 'Requisição inválida (`request_invalid`, `channel_inactive`, `capability_unsupported`, `invalid_recipient`, `content_rejected`, `template_not_approved`, `template_paused`, `template_not_sendable`, `media_not_ready`, `media_content_type_rejected`)',
+      },
       description:
-        'Envia uma mensagem de texto ou de template por um canal.\n\nA resposta é `202 Accepted`: a mensagem foi gravada de forma durável, mas **ainda não foi entregue**. Acompanhe `sent`, `delivered`, `read` e `failed` por [webhooks](/webhooks/overview) ou por `GET /v1/messages/{id}`.\n\nInforme **exatamente um** entre `text` e `template`. Envie o header `Idempotency-Key` para repetir a requisição com segurança. Veja [Idempotência](/reliability/idempotency).\n\nA validação do canal, do destinatário e do template acontece no aceite e retorna `422` imediatamente. Um template importado e somente leitura retorna `template_not_sendable`.',
+        'Envia uma mensagem de texto ou de template por um canal.\n\nA resposta é `202 Accepted`: a mensagem foi gravada de forma durável, mas **ainda não foi entregue**. Acompanhe `sent`, `delivered`, `read` e `failed` por [webhooks](/webhooks/overview) ou por `GET /v1/messages/{id}`.\n\nInforme `text` ou `template`. Sem nenhum dos dois, a API retorna `content_rejected`. Com os dois, ela envia o template e ignora `text`. Envie o header `Idempotency-Key` para repetir a requisição com segurança. Veja [Idempotência](/reliability/idempotency).\n\nUm envio de template leva exatamente o que o template pede: um valor em `body_parameters` para cada variável do corpo, `header_parameter` quando o cabeçalho é um texto com variável ou uma mídia, e um item em `button_parameters` para cada botão de URL com variável. Um parâmetro ausente, sobrando, mal combinado ou vazio retorna `422 content_rejected`, assim como um valor que o WhatsApp recusa. Veja [Cabeçalho e botões](/guides/send-template-message#cabeçalho-e-botões).\n\nA validação do canal, do destinatário, do template e do arquivo do cabeçalho acontece no aceite e retorna o erro imediatamente. Uma requisição recusada não grava a mensagem nem consome franquia. Um template importado e somente leitura retorna `template_not_sendable`.',
       headers: [
         {
           name: 'Idempotency-Key',
@@ -130,11 +134,18 @@ export const COPY = {
       ],
       requestNotes: {
         channel: { description: 'Identificador do canal pelo qual enviar (`chan_...`).', example: 'chan_01J8ZK9M3Q7XABCDEFGHJKMNPQ' },
-        to: { description: 'Destinatário em formato E.164, por exemplo `+5581999999999`. O `+` inicial é opcional. O formato é verificado aqui; se o número não pode existir no país indicado, a API retorna `invalid_recipient`.', example: '+5581999999999' },
-        text: { description: 'Corpo da mensagem de texto. Não pode ser usado junto com `template`.', example: 'Olá! Seu pedido foi confirmado.' },
-        template: 'Template aprovado a enviar. Não pode ser usado junto com `text`.',
+        to: { description: 'Destinatário em formato E.164, por exemplo `+5581999999999`. O `+` inicial é opcional. Um valor fora desse formato retorna `request_invalid`; um número que não pode existir no país indicado retorna `invalid_recipient`.', example: '+5581999999999' },
+        text: { description: 'Corpo da mensagem de texto, com até 4096 caracteres. É ignorado quando a requisição também traz `template`.', example: 'Olá! Seu pedido foi confirmado.' },
+        template: 'Template aprovado a enviar, no lugar de `text`.',
         'template.id': { description: 'Identificador do template (`tmpl_...`). O template precisa estar `approved`.', example: 'tmpl_01J8ZK9M3Q7XABCDEFGHJKMNPQ' },
-        'template.body_parameters': 'Valores posicionais para os placeholders `{{1}}`, `{{2}}`, … do corpo do template, na ordem. A quantidade precisa bater com a de variáveis do template.',
+        'template.body_parameters': 'Valores posicionais para os placeholders `{{1}}`, `{{2}}`, … do corpo do template, na ordem. A quantidade precisa bater com a de variáveis do template. Um valor não pode ter quebra de linha, tabulação nem 5 espaços seguidos.',
+        'template.header_parameter': 'O valor do cabeçalho do template. Envie `text` quando o cabeçalho de texto tem variável, ou `media_id` quando o cabeçalho é de mídia, em **todo** envio. Omita quando o cabeçalho não pede nada: não existe ou é um texto fixo.',
+        'template.header_parameter.text': { description: 'O valor da variável do cabeçalho. Só para cabeçalho de texto. Não pode ter quebra de linha, tabulação nem 5 espaços seguidos.' },
+        'template.header_parameter.media_id': { description: 'O arquivo do cabeçalho de mídia: o `id` (`med_...`) devolvido por `POST /v1/media`, de um tipo que o formato do cabeçalho aceita (`image`: JPEG ou PNG; `video`: MP4; `document`: PDF). Um arquivo recebido de um contato é recusado. Só para cabeçalho de mídia.' },
+        'template.header_parameter.filename': { description: 'O nome do arquivo que o destinatário vê. Opcional e só para cabeçalho de documento.' },
+        'template.button_parameters': 'Um item para cada botão de URL cuja URL tem variável. Os demais botões não recebem item.',
+        'template.button_parameters.[].index': { description: 'A posição do botão em `components.buttons`, como `GET /v1/templates/{id}` devolve, a partir de 0. Todos os botões contam, de qualquer tipo.', example: 0 },
+        'template.button_parameters.[].text': { description: 'O valor que substitui `{{1}}` na URL do botão. A Routa o repassa exatamente como veio, então aplique antes o *percent-encoding*: espaço, quebra de linha, letra acentuada, emoji e qualquer outro caractere fora do ASCII visível são recusados.', example: '1234' },
         metadata: 'Até 20 pares chave-valor de texto, de propriedade do cliente, com 1 KB no total. É devolvido na consulta e nos eventos.',
       },
       requestExample: {
@@ -284,18 +295,36 @@ export const COPY = {
       tag: 'Templates',
       scope: 'templates:write',
       summary: 'Submeter template',
+      statuses: {
+        404: 'O recurso não existe ou pertence a outro projeto (`channel_not_found`, `template_media_not_found`)',
+        422: 'Requisição inválida (`request_invalid`, `capability_unsupported`, `template_name_invalid`, `template_variables_invalid`, `template_components_invalid`)',
+      },
       description:
-        'Cria um template e o envia ao WhatsApp para aprovação. A aprovação é decidida pelo provedor, no tempo dele. Acompanhe pelos eventos `template.*` ou consultando o template.\n\nSomente templates `approved` podem ser usados em `POST /v1/messages`. Veja [Templates](/concepts/templates).\n\nA Routa recusa **na hora**, com `422`, o que o WhatsApp já é conhecido por recusar. Assim o erro chega no campo certo, em vez de um template `failed` minutos depois. O campo `error.param` diz qual parte da requisição falhou.\n\n| Regra | Erro e `error.param` |\n| --- | --- |\n| O nome usa só `a-z`, `0-9` e `_`, até 512 caracteres | `template_name_invalid`, `name` |\n| O corpo tem até 1024 caracteres | `template_components_invalid`, `body_text` |\n| O corpo não começa nem termina com uma variável `{{n}}` | `template_variables_invalid` |\n| O cabeçalho de texto tem até 60 caracteres e uma variável | `template_components_invalid`, `components.header` |\n| O rodapé tem até 60 caracteres | `template_components_invalid`, `components.footer` |\n| No máximo 10 botões, 1 de telefone e 2 de URL | `template_components_invalid`, `components.buttons` |\n| Os botões de resposta rápida ficam juntos, sem outros botões no meio | `template_components_invalid`, `components.buttons` |\n| O texto do botão tem até 25 caracteres, a URL até 2000 e o telefone até 20 | `template_components_invalid`, `components.buttons` |\n| A variável `{{1}}` de uma URL fica no fim dela, e a URL não aponta para `api.whatsapp.com` | `template_components_invalid`, `components.buttons` |\n| Um template `authentication` não aceita botões próprios | `template_components_invalid`, `components.buttons` |\n\nO WhatsApp decide a aprovação. Uma regra que a Routa não verifica ainda pode levar a `rejected` ou `failed`.',
+        'Cria um template e o envia ao WhatsApp para aprovação. A aprovação é decidida pelo provedor, no tempo dele. Acompanhe pelos eventos `template.*` ou consultando o template.\n\nSomente templates `approved` podem ser usados em `POST /v1/messages`. Veja [Templates](/concepts/templates).\n\n**Toda variável precisa de um exemplo**, que o WhatsApp lê ao analisar o template: `variable_examples` para o corpo, `components.header.example` para a variável do cabeçalho de texto e `components.buttons[].example` para cada botão de URL com variável (só o valor que entra no lugar de `{{1}}`). Nenhum destinatário recebe os exemplos, mas eles são guardados, devolvidos pela API e enviados em eventos e webhooks: **não use dado pessoal nem token real**.\n\nA Routa recusa **na hora**, com `422`, o que o WhatsApp já é conhecido por recusar. Assim o erro chega no campo certo, em vez de um template `failed` minutos depois. O campo `error.param` diz qual parte da requisição falhou.\n\n| Regra | Erro e `error.param` |\n| --- | --- |\n| O nome usa só `a-z`, `0-9` e `_`, até 512 caracteres | `template_name_invalid`, `name` |\n| O corpo tem até 1024 caracteres | `template_components_invalid`, `body_text` |\n| As variáveis são numeradas em sequência a partir de `{{1}}` | `template_variables_invalid` |\n| O corpo não começa nem termina com uma variável `{{n}}` | `template_variables_invalid` |\n| O cabeçalho de texto tem até 60 caracteres e uma variável | `template_components_invalid`, `components.header` |\n| O rodapé tem até 60 caracteres | `template_components_invalid`, `components.footer` |\n| No máximo 10 botões, 1 de telefone e 2 de URL | `template_components_invalid`, `components.buttons` |\n| Os botões de resposta rápida ficam juntos, sem outros botões no meio | `template_components_invalid`, `components.buttons` |\n| O texto do botão tem até 25 caracteres, a URL até 2000 e o telefone até 20 | `template_components_invalid`, `components.buttons` |\n| A variável `{{1}}` de uma URL fica no fim dela, e a URL não aponta para `api.whatsapp.com` | `template_components_invalid`, `components.buttons` |\n| Um template `authentication` não aceita botões próprios | `template_components_invalid`, `components.buttons` |\n| Cada variável do corpo tem um exemplo | `template_variables_invalid`, `variable_examples` ou `variable_examples.<posição>` |\n| A variável do cabeçalho e a de cada botão de URL têm um exemplo, e quem não tem variável não leva exemplo | `template_variables_invalid`, `components.header.example` ou `components.buttons.<posição>.example` |\n\nO WhatsApp decide a aprovação. Uma regra que a Routa não verifica ainda pode levar a `rejected` ou `failed`.',
       requestNotes: {
         channel: { description: 'Canal ao qual o template pertence (`chan_...`).', example: 'chan_01J8ZK9M3Q7XABCDEFGHJKMNPQ' },
         name: { description: 'Nome do template: só letras minúsculas, dígitos e `_` (`a-z`, `0-9`, `_`), até 512 caracteres.', example: 'confirmacao_pedido' },
-        language: { description: 'Código de idioma, por exemplo `pt_BR` ou `en_US`.', example: 'pt_BR' },
+        language: { description: 'O idioma do template, no código que o WhatsApp usa, como `pt_BR`, `en_US` ou `en`. A região é unida com sublinhado (`pt_BR`, não `pt-BR`).', example: 'pt_BR' },
         category: 'Categoria do template: `marketing`, `utility` ou `authentication`.',
         body_text: { description: 'Corpo do template, com placeholders posicionais `{{1}}`, `{{2}}`, …, até 1024 caracteres. Não pode começar nem terminar com uma variável.', example: 'Olá {{1}}! Seu pedido {{2}} foi confirmado.' },
+        variable_examples: { description: 'Um exemplo para cada variável de `body_text`, o primeiro para `{{1}}`: vale a ordem dos números, não a ordem no texto. **Obrigatório quando o corpo tem variável**, com exatamente um item por variável, nenhum vazio ou só com espaços. Não use dado pessoal nem token real.', example: ['Ana', '1234'] },
         components: 'Componentes opcionais: cabeçalho de texto ou de mídia, rodapé e até 10 botões. Omita o campo para um template só de texto.',
         'components.header': 'Cabeçalho de texto (até 60 caracteres e uma variável) ou de mídia (um `media_id` de `POST /v1/templates/media`).',
+        'components.header.0.text': 'Texto do cabeçalho, com até 60 caracteres e no máximo uma variável `{{1}}`.',
+        'components.header.0.example': { description: 'Exemplo do `{{1}}` do cabeçalho. **Obrigatório quando o texto tem a variável**. Recusado quando não tem, e quando vazio ou só com espaços.' },
+        'components.header.1.media_id': { description: 'Id (`tmedia_...`) do arquivo enviado antes por `POST /v1/templates/media`.' },
+        'components.header.1.example': 'Recusado aqui: um cabeçalho de mídia não tem variável (`422 template_variables_invalid`).',
         'components.footer': 'Rodapé em texto, com até 60 caracteres.',
+        'components.footer.text': 'Texto do rodapé, com até 60 caracteres.',
         'components.buttons': 'Até 10 botões: no máximo 1 `phone_number` e 2 `url`. Os `quick_reply` ficam juntos, antes ou depois dos outros. O texto de cada botão tem até 25 caracteres. A URL de um botão `url` tem até 2000 caracteres e pode ter uma variável `{{1}}`, que só pode ficar no fim da URL.',
+        'components.buttons.[].0.text': 'Texto do botão, com até 25 caracteres.',
+        'components.buttons.[].0.example': 'Recusado aqui: este botão não tem variável (`422 template_variables_invalid`).',
+        'components.buttons.[].1.text': 'Texto do botão, com até 25 caracteres.',
+        'components.buttons.[].1.phone_number': 'O número que o botão disca, com até 20 caracteres.',
+        'components.buttons.[].1.example': 'Recusado aqui: este botão não tem variável (`422 template_variables_invalid`).',
+        'components.buttons.[].2.text': 'Texto do botão, com até 25 caracteres.',
+        'components.buttons.[].2.url': 'URL de destino. Pode ter uma única variável `{{1}}`, no fim.',
+        'components.buttons.[].2.example': { description: 'Exemplo do que entra no lugar de `{{1}}`: **só esse valor**, não a URL inteira. **Obrigatório quando a URL tem a variável**. Recusado quando não tem, e quando vazio ou só com espaços.' },
       },
       requestExample: {
         channel: 'chan_01J8ZK9M3Q7XABCDEFGHJKMNPQ',
@@ -303,7 +332,31 @@ export const COPY = {
         language: 'pt_BR',
         category: 'utility',
         body_text: 'Olá {{1}}! Seu pedido {{2}} foi confirmado.',
+        variable_examples: ['Ana', '1234'],
+        components: {
+          buttons: [
+            { kind: 'url', text: 'Acompanhar', url: 'https://exemplo.com/pedidos/{{1}}', example: '1234' },
+          ],
+        },
       },
+      // Mintlify's generated samples leave optional arrays out, and without `variable_examples` this request is a 422.
+      nodeSample: `import { Routa } from '@routa-chat/sdk'
+
+const routa = new Routa({ apiKey: process.env['ROUTA_API_KEY']! })
+
+const template = await routa.templates.submit({
+  channel: 'chan_01J8ZK9M3Q7XABCDEFGHJKMNPQ',
+  name: 'confirmacao_pedido',
+  language: 'pt_BR',
+  category: 'utility',
+  bodyText: 'Olá {{1}}! Seu pedido {{2}} foi confirmado.',
+  variableExamples: ['Ana', '1234'],
+  components: {
+    buttons: [
+      { kind: 'url', text: 'Acompanhar', url: 'https://exemplo.com/pedidos/{{1}}', example: '1234' },
+    ],
+  },
+})`,
     },
     'GET /v1/templates': {
       id: 'listTemplates',
@@ -328,7 +381,7 @@ export const COPY = {
       scope: 'templates:write',
       summary: 'Enviar mídia de cabeçalho',
       description:
-        'Envia uma imagem, um vídeo ou um documento para usar como cabeçalho de um template. Envie os bytes do arquivo **diretamente no corpo**, com o `Content-Type` do arquivo. O formato é deduzido do tipo.\n\n| Formato | Tipos aceitos | Tamanho máximo |\n| --- | --- | --- |\n| `image` | `image/jpeg`, `image/png` | 5 MB |\n| `video` | `video/mp4` | 16 MB |\n| `document` | `application/pdf` | 100 MB |\n\nUse o `id` retornado em `components.header.media_id` ao submeter o template.',
+        'Envia uma imagem, um vídeo ou um documento para usar como cabeçalho de um template. Envie os bytes do arquivo **diretamente no corpo**, com o `Content-Type` do arquivo. O formato é deduzido do tipo.\n\n| Formato | Tipos aceitos | Tamanho máximo |\n| --- | --- | --- |\n| `image` | `image/jpeg`, `image/png` | 5 MB |\n| `video` | `video/mp4` | 16 MB |\n| `document` | `application/pdf` | 100 MB |\n\nUse o `id` retornado em `components.header.media_id` ao submeter o template.\n\nEste arquivo é a amostra que o WhatsApp analisa. Ele não é reaproveitado no envio: cada mensagem leva o próprio arquivo, enviado por [`POST /v1/media`](/api-reference/endpoint/media/upload).',
       requestBody: {
         required: true,
         description: 'Os bytes do arquivo, com o `Content-Type` do arquivo (por exemplo `image/png`).',
@@ -343,7 +396,7 @@ export const COPY = {
       scope: 'media:write',
       summary: 'Enviar ou hospedar mídia',
       description:
-        'Armazena um arquivo de mídia sob custódia da Routa. Há duas formas, escolhidas pelo `Content-Type`:\n\n- **Bytes:** envie o arquivo no corpo, com o `Content-Type` do arquivo.\n- **URL:** envie `application/json` com `{ "source_url": "https://..." }` e a Routa baixa o arquivo. A URL precisa ser pública.\n\nOs tipos e os tamanhos aceitos seguem os limites do WhatsApp. Veja [Mídia](/concepts/media).',
+        'Armazena um arquivo de mídia sob custódia da Routa. Há duas formas, escolhidas pelo `Content-Type`:\n\n- **Bytes:** envie o arquivo no corpo, com o `Content-Type` do arquivo.\n- **URL:** envie `application/json` com `{ "source_url": "https://..." }` e a Routa baixa o arquivo. A URL precisa ser pública.\n\nOs tipos e os tamanhos aceitos seguem os limites do WhatsApp. Veja [Mídia](/concepts/media).\n\nO `id` devolvido é o que você passa em `template.header_parameter.media_id` para enviar um template com cabeçalho de mídia.',
       requestBody: {
         required: true,
         content: {
@@ -407,7 +460,7 @@ export const COPY = {
         201: 'Projeto criado',
         402: 'O limite de projetos do plano foi atingido (`project_limit_exceeded`, com `error.details.limit`)',
         ...PARTNER_STATUSES,
-        422: 'Requisição inválida (`invalid_project_name`, `invalid_external_ref`)',
+        422: 'Requisição inválida (`request_invalid`, `invalid_project_name`, `invalid_external_ref`)',
       },
       summary: 'Criar projeto de um cliente',
       description:
@@ -423,7 +476,7 @@ export const COPY = {
       tag: 'Parceiros',
       auth: 'partner',
       scope: 'projects:read',
-      statuses: { ...PARTNER_STATUSES, 422: 'Requisição inválida (`invalid_cursor`, `invalid_external_ref`)' },
+      statuses: { ...PARTNER_STATUSES, 422: 'Requisição inválida (`request_invalid`, `invalid_cursor`, `invalid_external_ref`)' },
       limit: PARTNER_LIMIT,
       summary: 'Listar projetos',
       description:
@@ -450,7 +503,7 @@ export const COPY = {
       tag: 'Parceiros',
       auth: 'partner',
       scope: 'projects:write',
-      statuses: { ...PARTNER_STATUSES, 422: 'Requisição inválida (`invalid_project_name`, `external_ref_immutable`)' },
+      statuses: { ...PARTNER_STATUSES, 422: 'Requisição inválida (`request_invalid`, `invalid_project_name`, `external_ref_immutable`)' },
       summary: 'Renomear projeto',
       description:
         'Renomeia o projeto. O `external_ref` **não pode mudar**: enviar o valor atual é aceito, e qualquer outro valor retorna `422 external_ref_immutable`.',
@@ -485,7 +538,7 @@ export const COPY = {
       statuses: {
         201: 'Chave criada. O `secret` aparece uma única vez',
         ...PARTNER_STATUSES,
-        422: 'Requisição inválida (`invalid_api_key_name`)',
+        422: 'Requisição inválida (`request_invalid`, `invalid_api_key_name`)',
       },
       summary: 'Emitir chave de API do projeto',
       description:
@@ -532,7 +585,7 @@ export const COPY = {
       tag: 'Parceiros',
       auth: 'partner',
       scope: 'projects:read',
-      statuses: { ...PARTNER_STATUSES, 422: 'Requisição inválida (`status` desconhecido, `invalid_cursor`, `invalid_external_ref`)' },
+      statuses: { ...PARTNER_STATUSES, 422: 'Requisição inválida (`request_invalid` para um `status` desconhecido, `invalid_cursor`, `invalid_external_ref`)' },
       limit: PARTNER_LIMIT,
       summary: 'Listar canais dos clientes',
       description:
@@ -581,7 +634,7 @@ export const COPY = {
         200: 'Endpoint atualizado e reativado. A resposta não traz o segredo',
         201: 'Endpoint criado. O `secret` aparece uma única vez',
         ...PARTNER_STATUSES,
-        422: 'Requisição inválida (`invalid_webhook_url`, `invalid_subscribed_types`)',
+        422: 'Requisição inválida (`request_invalid`, `invalid_webhook_url`, `invalid_subscribed_types`)',
       },
       summary: 'Configurar webhook da organização',
       description:
@@ -620,9 +673,9 @@ export const COPY = {
         description: 'Texto para humanos, em inglês. Pode mudar, então não faça parse dele.',
         example: 'Channel chan_01J8... is not active and cannot send messages.',
       },
-      'error.param': { description: 'O campo da requisição com problema, quando se aplica. Hoje vem preenchido nos erros de template: `name` em `template_name_invalid`, e `body_text`, `components.header`, `components.footer` ou `components.buttons` em `template_components_invalid`. É o componente, não o item dentro dele.', example: 'components.buttons' },
+      'error.param': { description: 'O campo da requisição com problema, quando se aplica. Vem preenchido em `request_invalid` (o campo fora do schema, como `template.button_parameters.0.index`) e em erros de template: `name` em `template_name_invalid`; `body_text`, `components.header`, `components.footer` ou `components.buttons` em `template_components_invalid`; e `variable_examples`, `variable_examples.<posição>`, `components.header.example` ou `components.buttons.<posição>.example` quando `template_variables_invalid` recusa um exemplo.', example: 'components.buttons.0.example' },
       'error.doc_url': 'Link para a documentação do código, quando disponível.',
-      'error.details': 'Valores acionáveis, como `limit`, `used` e `resets_at` em `message_quota_exceeded`, ou `limit` e `used` em `free_messages_exhausted`.',
+      'error.details': 'Valores acionáveis, como `limit`, `used` e `resets_at` em `message_quota_exceeded`, ou `reason`, que distingue as causas de um mesmo código, em erros como `invalid_recipient` e `template_variables_invalid`. Veja [Detalhes acionáveis](/errors/overview#detalhes-acionáveis).',
       'error.request_id': {
         description: 'Identificador da requisição. Informe-o ao falar com o suporte.',
         example: 'req_01J8ZK9M3Q7XABCDEFGHJKMNPQ',
@@ -636,6 +689,8 @@ export const COPY = {
       from: { description: 'Endereço de origem, em E.164.', example: '+5581988888888' },
       to: { description: 'Endereço de destino, em E.164. Em uma mensagem `business_app`, pode ser um identificador do provedor quando o número do destinatário não é conhecido.', example: '+5581999999999' },
       content: 'Conteúdo da mensagem. O campo `type` indica o formato. É `null` depois que a retenção remove o conteúdo; nesse caso `content_redacted_at` traz o momento da remoção.',
+      'content.8.header_parameter': 'O que foi enviado ao cabeçalho do template: `text`, o valor da variável, ou `media_id` (com `filename`, em um documento). Ausente quando o cabeçalho não pede nada.',
+      'content.8.button_parameters': 'Os valores enviados aos botões de URL com variável, como vieram. `index` é a posição do botão em `components.buttons`, a partir de 0. Ausente quando o template não pede nenhum.',
       content_redacted_at: { description: 'Quando a retenção removeu o conteúdo da mensagem. `null` enquanto a mensagem ainda tem o conteúdo.', example: null },
       status: 'Estado atual no ciclo de vida. O status nunca retrocede.',
       failure_code: { description: 'Motivo da falha, de um conjunto fechado de códigos da Routa, nunca um código do provedor. `null` até a mensagem falhar.', example: null },
@@ -672,11 +727,15 @@ export const COPY = {
       id: { description: 'Identificador do template.', example: ID('tmpl') },
       channel: { description: 'Canal ao qual o template pertence.', example: ID('chan') },
       name: { description: 'Nome do template.', example: 'confirmacao_pedido' },
-      language: { description: 'Código de idioma.', example: 'pt_BR' },
+      language: { description: 'O código de idioma do WhatsApp, como `pt_BR` ou `en_US`.', example: 'pt_BR' },
       category: 'Categoria: `marketing`, `utility` ou `authentication`.',
       body_text: { description: 'O corpo do template, com os placeholders `{{1}}`, `{{2}}`, … É `null` só em um template importado e somente leitura (`read_only`), que a Routa não consegue reproduzir.', example: 'Olá {{1}}! Seu pedido {{2}} foi confirmado.' },
       variables: 'Placeholders posicionais do corpo (`{{1}}`, `{{2}}`, …).',
+      'variables.[].index': { description: 'O número da variável, a partir de 1.', example: 1 },
+      'variables.[].example': { description: 'O exemplo escrito para a variável. Ausente quando o template não tem um para ela, como um importado ou um criado antes de os exemplos serem obrigatórios.', example: 'Ana' },
       components: 'Cabeçalho, rodapé e botões do template. O campo é omitido, não vazio, em um template só com corpo.',
+      'components.header.0.example': 'O exemplo da variável do cabeçalho. Ausente quando não há variável ou exemplo.',
+      'components.buttons.[].2.example': 'O exemplo do `{{1}}` da URL. Ausente quando não há variável ou exemplo.',
       status: 'Estado de aprovação. Somente `approved` permite enviar. `rejected` indica que o provedor analisou e recusou o template. `failed` indica que a Routa não conseguiu submetê-lo. Um template `failed` ou `rejected` pode ser editado e reenviado no painel, e então volta a `submitted`.',
       rejection_reason: 'Motivo da rejeição, quando `status` é `rejected`.',
       failure_code: { description: 'Motivo da falha de submissão, quando `status` é `failed`. `null` nos demais status.', example: null },
