@@ -2605,7 +2605,7 @@
                   "name": {
                     "description": "Project name, from 1 to 200 characters. The customer sees it on the connection page. It is a display name, not an identity.",
                     "type": "string",
-                    "example": "Joe's Store"
+                    "example": "Acme Store"
                   },
                   "external_ref": {
                     "description": "Your ID for the customer: 1 to 128 characters among `A-Z`, `a-z`, `0-9`, `.`, `_`, `:` and `-`. Never use an email address, phone number or name. It is unique in the organization and set once.",
@@ -2615,7 +2615,7 @@
                 }
               },
               "example": {
-                "name": "Joe's Store",
+                "name": "Acme Store",
                 "external_ref": "lead_123"
               }
             }
@@ -2947,7 +2947,7 @@
                   "name": {
                     "description": "New display name, from 1 to 200 characters.",
                     "type": "string",
-                    "example": "Joe's Store Ltd"
+                    "example": "Acme Store Ltd"
                   },
                   "external_ref": {
                     "description": "Accepted only to be refused. Send the current value or omit the field.",
@@ -2956,7 +2956,7 @@
                 }
               },
               "example": {
-                "name": "Joe's Store Ltd"
+                "name": "Acme Store Ltd"
               }
             }
           }
@@ -3157,7 +3157,7 @@
                   "name": {
                     "description": "What you call this key, for example `Backend of customer 123`. At most 80 characters, after trimming the surrounding spaces.",
                     "type": "string",
-                    "example": "Joe's Store"
+                    "example": "Acme Store"
                   },
                   "scopes": {
                     "description": "Scopes of the project key. Ask only for the ones you need.",
@@ -3185,7 +3185,7 @@
                 }
               },
               "example": {
-                "name": "Joe's Store",
+                "name": "Acme Store",
                 "scopes": [
                   "messages:write",
                   "messages:read"
@@ -5438,7 +5438,7 @@
           "name": {
             "type": "string",
             "description": "Display name of the project.",
-            "example": "Joe's Store"
+            "example": "Acme Store"
           },
           "external_ref": {
             "type": "string",
@@ -5506,7 +5506,7 @@
           "name": {
             "type": "string",
             "description": "Display name of the project.",
-            "example": "Joe's Store"
+            "example": "Acme Store"
           },
           "external_ref": {
             "type": "string",
@@ -5711,7 +5711,7 @@
             "type": "string",
             "nullable": true,
             "description": "The name you gave the key, or `null`.",
-            "example": "Joe's Store"
+            "example": "Acme Store"
           },
           "key_prefix": {
             "type": "string",
@@ -5806,7 +5806,7 @@
             "type": "string",
             "nullable": true,
             "description": "The name you gave the key, or `null`.",
-            "example": "Joe's Store"
+            "example": "Acme Store"
           },
           "key_prefix": {
             "type": "string",
