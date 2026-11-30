@@ -39,6 +39,8 @@ Além de `id`, `channel`, `name`, `language`, `category`, `variables`, `componen
 | Campo | Descrição |
 | --- | --- |
 | `body_text` | O corpo como foi escrito, com os placeholders `{{1}}`, `{{2}}`. É `null` só em um template importado e somente leitura, que a Routa não consegue reproduzir. |
+| `variables` | Uma entrada por variável do corpo, com `index` e, quando existe, `example`. |
+| `components` | Cabeçalho, rodapé e botões. O cabeçalho de texto e os botões de URL trazem `example` quando há um. Ausente em um template só com corpo. |
 | `failure_detail` | A frase do próprio provedor sobre a recusa, só enquanto `status` é `failed` e quando o provedor a deu. Caso contrário, é `null`. É um texto para pessoas: não compare com ele, use `failure_code`. |
 | `deletion_requested` | `true` desde que a exclusão foi aceita até o template sair da lista. Nesse intervalo, ele não pode ser usado para enviar. |
 | `deletion_failure_detail` | Por que a última exclusão não terminou, quando o provedor deu um motivo. É `null` se nenhuma exclusão falhou. |
@@ -110,7 +112,7 @@ A importação é **silenciosa**: ela não gera evento nem webhook, porque você
 
 ## Submeter um template
 
-`POST /v1/templates` cria o template e o envia para análise. Informe o canal, o nome, o idioma, a categoria e o corpo com variáveis posicionais `{{1}}`, `{{2}}`.
+`POST /v1/templates` cria o template e o envia para análise. Informe o canal, o nome, o idioma, a categoria, o corpo com variáveis posicionais `{{1}}`, `{{2}}` e um [exemplo para cada variável](#exemplos-das-variáveis).
 
 ```bash
 curl https://api.routa.chat/v1/templates \
@@ -121,7 +123,8 @@ curl https://api.routa.chat/v1/templates \
     "name": "confirmacao_pedido",
     "language": "pt_BR",
     "category": "utility",
-    "body_text": "Olá {{1}}! Seu pedido {{2}} foi confirmado."
+    "body_text": "Olá {{1}}! Seu pedido {{2}} foi confirmado.",
+    "variable_examples": ["Ana", "1234"]
   }'
 ```
 
@@ -129,12 +132,64 @@ curl https://api.routa.chat/v1/templates \
 | --- | --- |
 | `channel` | Canal ao qual o template pertence. |
 | `name` | Nome do template. |
-| `language` | Código de idioma, por exemplo `pt_BR` ou `en_US`. |
+| `language` | O código de idioma que o WhatsApp usa, como `pt_BR`, `en_US` ou `en`. A região é unida com sublinhado: `pt_BR`, e não `pt-BR`. |
 | `category` | `marketing`, `utility` ou `authentication`. |
 | `body_text` | Corpo com placeholders posicionais `{{1}}`, `{{2}}`, … |
+| `variable_examples` | Um exemplo por variável do corpo. Obrigatório quando o corpo tem variável. |
 | `components` | Opcional. Cabeçalho, rodapé e botões. Veja abaixo. |
 
-A resposta retorna o template com `variables` (a lista de placeholders do corpo) e o `status` atual.
+A resposta retorna o template com `variables` (os placeholders do corpo e os exemplos deles) e o `status` atual.
+
+## Exemplos das variáveis
+
+O WhatsApp lê um exemplo de cada variável ao analisar o template. A API exige um exemplo para **toda** variável:
+
+| Onde está a variável | Campo do exemplo | O que vai nele |
+| --- | --- | --- |
+| Corpo | `variable_examples` | Um item por variável, o primeiro para `{{1}}`. Vale a ordem dos números, não a ordem no texto. |
+| Cabeçalho de texto | `components.header.example` | O exemplo do `{{1}}` do cabeçalho. |
+| Botão de URL | `components.buttons[].example` | **Só o valor** que entra no lugar de `{{1}}`, e não a URL inteira. |
+
+Um exemplo não pode ser vazio nem só com espaços. Quem não tem variável não leva exemplo: um cabeçalho de mídia, um texto fixo, uma resposta rápida, um botão de telefone ou uma URL fixa.
+
+```json
+{
+  "channel": "chan_01J8...",
+  "name": "fatura_disponivel",
+  "language": "pt_BR",
+  "category": "utility",
+  "body_text": "Olá {{1}}, a fatura {{2}} chegou.",
+  "variable_examples": ["Ana", "1234"],
+  "components": {
+    "header": { "kind": "text", "text": "Pedido {{1}}", "example": "A-10" },
+    "buttons": [
+      {
+        "kind": "url",
+        "text": "Ver fatura",
+        "url": "https://exemplo.com/faturas/{{1}}",
+        "example": "1234"
+      }
+    ]
+  }
+}
+```
+
+<Warning>
+  Não use dado pessoal nem token real nos exemplos. Nenhum destinatário os recebe, mas eles ficam guardados no template, voltam nas respostas da API e seguem em eventos e webhooks.
+</Warning>
+
+Um exemplo que falta, sobra ou está vazio retorna `422 template_variables_invalid`, e `error.param` aponta o campo:
+
+| `error.param` | Problema |
+| --- | --- |
+| `variable_examples` | A lista falta, ou não tem exatamente um item por variável do corpo. |
+| `variable_examples.<posição>` | Um exemplo do corpo está vazio. |
+| `components.header.example` | O exemplo do cabeçalho falta ou está vazio, ou o cabeçalho não tem variável. |
+| `components.buttons.<posição>.example` | O exemplo do botão falta ou está vazio, ou o botão não tem variável. |
+
+As posições começam em 0: `variable_examples.1` é o exemplo de `{{2}}`, e o número em `components.buttons.0.example` é a posição do botão. A API reporta um problema por vez, e `error.details.reason` diz [qual é o caso](/errors/error-codes#motivos-de-cada-código).
+
+Um template criado antes de os exemplos serem obrigatórios, ou importado do WhatsApp sem eles, não tem `example`: a chave fica ausente, e ele continua podendo ser enviado. Em um template importado, o exemplo é o que o WhatsApp guarda, então o de um botão pode ser uma URL inteira.
 
 ## Componentes ricos
 
@@ -143,12 +198,17 @@ O campo opcional `components` aceita três slots, todos opcionais. Quando o temp
 ```json
 {
   "components": {
-    "header": { "kind": "text", "text": "Pedido {{1}}" },
+    "header": { "kind": "text", "text": "Pedido {{1}}", "example": "A-10" },
     "footer": { "text": "Obrigado por comprar conosco" },
     "buttons": [
       { "kind": "quick_reply", "text": "Confirmar" },
       { "kind": "phone_number", "text": "Ligar", "phone_number": "+5581999999999" },
-      { "kind": "url", "text": "Acompanhar", "url": "https://exemplo.com/pedidos/{{1}}" }
+      {
+        "kind": "url",
+        "text": "Acompanhar",
+        "url": "https://exemplo.com/pedidos/{{1}}",
+        "example": "1234"
+      }
     ]
   }
 }
@@ -158,8 +218,8 @@ O campo opcional `components` aceita três slots, todos opcionais. Quando o temp
 
 | `kind` | Campos | Regras |
 | --- | --- | --- |
-| `text` | `text` | No máximo 60 caracteres e no máximo uma variável `{{1}}`. |
-| `media` | `media_id` | Referencia uma mídia enviada antes por [`POST /v1/templates/media`](/api-reference/endpoint/templates/upload-media). |
+| `text` | `text`, `example` | No máximo 60 caracteres e no máximo uma variável `{{1}}`. Com a variável, `example` é obrigatório. |
+| `media` | `media_id` | Referencia uma mídia enviada antes por [`POST /v1/templates/media`](/api-reference/endpoint/templates/upload-media). Não aceita `example`. |
 
 Para um cabeçalho de mídia, envie primeiro o arquivo e use o `id` retornado:
 
@@ -178,6 +238,8 @@ curl https://api.routa.chat/v1/templates/media \
 
 O formato é deduzido do `Content-Type` do envio.
 
+Esse arquivo é a amostra que o WhatsApp analisa. Ele não é enviado aos destinatários: cada mensagem informa o próprio arquivo, enviado por `POST /v1/media`. Veja [Arquivo no cabeçalho](/guides/send-template-message#arquivo-no-cabeçalho).
+
 ### Rodapé
 
 Um objeto `{ "text": "..." }` com até 60 caracteres.
@@ -190,19 +252,21 @@ Até **10 botões**, na ordem em que você os enviar. O texto de cada botão tem
 | --- | --- | --- |
 | `quick_reply` | n/d | Resposta rápida. |
 | `phone_number` | `phone_number` | No máximo um botão desse tipo por template. |
-| `url` | `url` | A URL pode conter exatamente uma variável `{{1}}`. |
+| `url` | `url`, `example` | A URL pode conter exatamente uma variável `{{1}}`. Com a variável, `example` é obrigatório. |
 
 Um componente fora dessas regras retorna `422` com o código `template_components_invalid`. Veja as regras completas em [Regras de validação no aceite](#regras-de-validação-no-aceite).
 
 ## Regras de validação no aceite
 
-A Routa recusa **na hora**, com `422`, o que o WhatsApp já é conhecido por recusar. Sem isso, o template ficaria `failed` minutos depois. O campo `param` do erro aponta a parte a corrigir.
+A Routa recusa **na hora**, com `422`, o que o WhatsApp já é conhecido por recusar, e uma variável sem exemplo. Sem isso, o template ficaria `failed` minutos depois. Quando o erro traz `param`, ele aponta a parte a corrigir.
 
 | Parte | Regra | Erro e `param` |
 | --- | --- | --- |
 | Nome | Só `a-z`, `0-9` e `_`, até 512 caracteres. | `template_name_invalid`, `name` |
 | Corpo | Até 1024 caracteres. | `template_components_invalid`, `body_text` |
 | Corpo | Não pode começar nem terminar com uma variável `{{n}}`. Escreva texto antes da primeira e depois da última. | `template_variables_invalid` |
+| Variáveis | Numeradas em sequência a partir de `{{1}}`, sem lacunas nem repetições. | `template_variables_invalid` |
+| Exemplos | Um por variável, e só onde há variável. Veja [Exemplos das variáveis](#exemplos-das-variáveis). | `template_variables_invalid`, `param` com o campo do exemplo |
 | Cabeçalho | Texto de até 60 caracteres e no máximo uma variável. | `template_components_invalid`, `components.header` |
 | Rodapé | Até 60 caracteres. | `template_components_invalid`, `components.footer` |
 | Botões | No máximo 10, 1 de telefone e 2 de URL. | `template_components_invalid`, `components.buttons` |
@@ -224,7 +288,7 @@ Editar e excluir um template são ações do **painel**. A API de dados não as 
 ### Editar
 
 - Só é possível editar um template `failed` ou `rejected`, inclusive um importado do WhatsApp. Um template com a exclusão pedida não pode ser editado.
-- A edição substitui a categoria, o corpo e todos os componentes. Nome e idioma não mudam.
+- A edição substitui a categoria, o corpo, os exemplos e todos os componentes. Nome e idioma não mudam. Toda variável precisa de um exemplo, inclusive em um template que não tinha nenhum.
 - O template volta para `submitted`, o motivo da recusa e `failure_detail` são limpos, e o evento `template.updated` é gerado. Depois, o ciclo segue como em uma nova submissão.
 - Um template importado e somente leitura deixa de ser `read_only` depois da edição, porque passa a ter um corpo e componentes que a Routa conhece. `origin` continua `provider`.
 
@@ -248,12 +312,14 @@ Com o template `approved`, envie-o em `POST /v1/messages` informando o `id` e os
 {
   "channel": "chan_01J8...",
   "to": "+5581999999999",
-  "template": { "id": "tmpl_01J8...", "body_parameters": ["Ana", "#1234"] }
+  "template": { "id": "tmpl_01J8...", "body_parameters": ["Ana", "1234"] }
 }
 ```
 
-`text` e `template` são mutuamente exclusivos. A quantidade de `body_parameters` precisa ser igual à de variáveis do template. Veja o passo a passo em [Enviar um template](/guides/send-template-message).
+Envie `template` sem `text`. A quantidade de `body_parameters` precisa ser igual à de variáveis do corpo.
+
+Um template também pode pedir `header_parameter`, quando o cabeçalho é um texto com variável ou uma mídia, e `button_parameters`, quando um botão de URL tem variável. Veja [Cabeçalho e botões](/guides/send-template-message#cabeçalho-e-botões).
 
 <Warning>
-  A Routa verifica o template **no aceite**. Se ele não estiver aprovado, a chamada falha na hora com `template_not_approved` (ou `template_paused`), em vez de gerar um `message.failed` depois. Um template somente leitura, ou com exclusão em andamento, falha com `template_not_sendable`.
+  A Routa verifica o template e os parâmetros **no aceite**. Se o template não estiver aprovado, a chamada falha na hora com `template_not_approved` (ou `template_paused`), em vez de gerar um `message.failed` depois. Um template somente leitura, ou com exclusão em andamento, falha com `template_not_sendable`. Um parâmetro que falta ou sobra falha com `content_rejected`.
 </Warning>
