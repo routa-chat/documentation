@@ -107,7 +107,7 @@ Períodos de retenção publicados como parte do contrato da API.
 O período é contado a partir de `accepted_at`. Passado o período, a Routa remove o **conteúdo** da mensagem. O restante dela continua: identificadores, endereços, `status`, horários e `metadata`.
 
 - **O plano define o máximo.** Cada plano mantém o conteúdo por um número de dias. Veja os valores na tabela acima e no [site da Routa](https://routa.chat).
-- **O projeto pode escolher menos.** Nas configurações do projeto, no painel, você escolhe 30, 60, 120 ou 365 dias. A escolha nunca passa do máximo do plano.
+- **O projeto pode escolher menos.** Na página **Ajustes do projeto**, no painel, você escolhe 30, 60, 120 ou 365 dias. A escolha nunca passa do máximo do plano.
 - **A remoção é permanente.** Aumentar a retenção depois não traz de volta um conteúdo que já foi removido.
 - **A remoção não é instantânea.** Ela roda periodicamente, e uma mensagem que ainda está sendo enviada só perde o conteúdo depois que o envio termina.
 - **`metadata` não é removido.** Ele é seu e continua na mensagem.
