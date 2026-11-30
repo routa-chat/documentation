@@ -242,7 +242,7 @@ if ('id' in event) {
 Durante a [rotação do segredo](/partners/webhook#rotacione-o-segredo), passe os dois segredos em uma lista: `[novoSegredo, segredoAnterior]`.
 
 <Note>
-  `partner.webhook.constructEvent()` chega depois da 0.3.0. Na 0.3.0, a verificação só existe em `routa.webhooks.constructEvent()`, que exige uma instância de `Routa`.
+  `partner.webhook.constructEvent()` existe a partir da versão 0.4.0. Na 0.3.0, a verificação só existe em `routa.webhooks.constructEvent()`, que exige uma instância de `Routa`.
 </Note>
 
 Veja [Webhooks](/sdk/webhooks) para o `rawBody` e a rotação de segredo. Um endpoint com muitos clientes é o limite de todos eles: responda rápido e enfileire o trabalho do seu lado.
@@ -275,6 +275,8 @@ const link = await buildOnboardingLink({
 | `now` | não | O instante da assinatura. Só para reproduzir um link em um teste. |
 | `origin` | não | A origem da página de conexão. Só para apontar a uma instância local. |
 
+A função não tem um parâmetro de idioma. Para escolher o idioma da página de conexão, acrescente `&lang=pt-BR` ou `&lang=en` ao link que ela devolve. Veja [Idioma da página](/partners/signed-link#idioma-da-página).
+
 A API responde a todo link ruim com a mesma página "este link não é válido", sem dizer o motivo. Por isso a função valida a entrada e lança um `Error` que nomeia o parâmetro com problema: é o único lugar em que você descobre por quê. Ela não consegue conferir o que está do lado da Routa: o segredo de assinatura em uso (uma rotação mantém o antigo por 24 horas), se a origem do `redirectUrl` está registrada e se o plano ainda tem a API de parceiros.
 
 <Warning>
@@ -292,7 +294,7 @@ O `RoutaPartner` lança as mesmas classes que o `Routa`, a partir de uma única 
 | `403` `insufficient_scope` | `RoutaInvalidRequestError` | A chave não tem o escopo que a chamada exige. |
 | `402` `project_limit_exceeded` | `RoutaBillingError` | O plano não permite mais projetos. `limit` traz o limite. |
 | `409` `project_not_deletable`, `channel_not_disabled` | `RoutaConflictError` | A exclusão não pode acontecer agora. `reason` explica o primeiro. |
-| `422` `invalid_external_ref`, `external_ref_immutable`, `invalid_project_name`, `invalid_webhook_url`, `invalid_subscribed_types` | `RoutaInvalidRequestError` | Um parâmetro inválido. |
+| `422` `request_invalid`, `invalid_external_ref`, `external_ref_immutable`, `invalid_project_name`, `invalid_webhook_url`, `invalid_subscribed_types` | `RoutaInvalidRequestError` | Um parâmetro inválido. |
 | `429` | `RoutaRateLimitError` | O limite é por organização: uma fila só para todas as rotas de `/v1/partner/*`. |
 
 Confira `error.code`, não só a classe. Veja [Tratamento de erros](/sdk/error-handling) e [Códigos de erro](/errors/error-codes).
