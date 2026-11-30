@@ -21,6 +21,7 @@ const source = process.argv[2] ?? 'http://localhost:3000/docs/json'
 const PUBLIC_PATH =
   /^\/v1\/(messages|whoami|events|webhook_endpoints|templates|media|usage|partner)(\/|$)/
 const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete']
+const SERVER = 'https://api.routa.chat'
 
 const load = async () => {
   if (/^https?:\/\//.test(source)) {
@@ -55,6 +56,13 @@ const normalize = (node) => {
   }
 
   if (Array.isArray(node.anyOf)) {
+    // t.Integer in a body: Elysia also accepts the digits as a string, the contract is the integer
+    if (node.anyOf.some((v) => v.type === 'string' && v.format === 'integer')) {
+      const integer = node.anyOf.find((v) => v.type === 'integer')
+      const { anyOf: _coerced, ...rest } = node
+      return normalize({ ...rest, ...integer })
+    }
+
     // limit: Numeric string or number
     if (node.anyOf.some((v) => v.format === 'numeric')) {
       const numeric = node.anyOf.find((v) => v.type === 'number') ?? {}
@@ -155,6 +163,14 @@ const main = async () => {
         }
       }
 
+      // Hand-written samples replace the generated ones. The cURL one comes from the same example as the body.
+      const codeSamples = copy.nodeSample
+        ? [
+            { lang: 'bash', label: 'cURL', source: curlSample(method, path, copy.requestExample) },
+            { lang: 'typescript', label: 'Node.js', source: copy.nodeSample },
+          ]
+        : undefined
+
       paths[path] = paths[path] ?? {}
       paths[path][method] = {
         operationId: copy.id,
@@ -168,6 +184,7 @@ const main = async () => {
           { [copy.auth === 'partner' ? 'partnerAuth' : 'bearerAuth']: copy.scope ? [copy.scope] : [] },
         ],
         ...(copy.scope ? { 'x-required-scope': copy.scope } : {}),
+        ...(codeSamples ? { 'x-codeSamples': codeSamples } : {}),
       }
     }
   }
@@ -237,7 +254,7 @@ const main = async () => {
   const spec = {
     openapi: '3.0.3',
     info: COPY.info,
-    servers: [{ url: 'https://api.routa.chat', description: 'Produção' }],
+    servers: [{ url: SERVER, description: 'Produção' }],
     tags: COPY.tags,
     security: [{ bearerAuth: [] }],
     paths: sortPaths(paths),
@@ -265,6 +282,14 @@ const main = async () => {
   console.log(`openapi.json written: ${count} operations, ${Object.keys(schemas).length} schemas`)
 }
 
+const curlSample = (method, path, body) =>
+  [
+    `curl --request ${method.toUpperCase()} ${SERVER}${path}`,
+    '--header "Authorization: Bearer $ROUTA_API_KEY"',
+    '--header "Content-Type: application/json"',
+    `--data '${JSON.stringify(body, null, 2).replaceAll("'", "'\\''")}'`,
+  ].join(' \\\n  ')
+
 const sortPaths = (paths) => {
   const order = COPY.operationOrder
   const entries = []
@@ -282,7 +307,8 @@ const sortPaths = (paths) => {
   return out
 }
 
-// Adds property descriptions/examples by dotted path, e.g. "content" or "data.items".
+// Adds property descriptions/examples by dotted path, e.g. "content" or "data.[].metric".
+// A number picks one variant of a `oneOf`, e.g. "components.header.0.example".
 const applyDescriptions = (schema, notes = {}) => {
   const clone = structuredClone(schema)
   for (const [dotted, note] of Object.entries(notes)) {
@@ -290,7 +316,9 @@ const applyDescriptions = (schema, notes = {}) => {
     let target = clone
     for (const segment of segments) {
       if (!target) break
-      target = segment === '[]' ? target.items : target.properties?.[segment]
+      if (segment === '[]') target = target.items
+      else if (/^\d+$/.test(segment)) target = target.oneOf?.[Number(segment)]
+      else target = target.properties?.[segment]
     }
     if (!target || '$ref' in target) {
       console.warn(`warning: no inline property at ${dotted}`)
