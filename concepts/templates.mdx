@@ -1,11 +1,11 @@
 ---
 title: "Templates"
-description: "Como submeter, acompanhar a aprovação e enviar templates de WhatsApp, incluindo cabeçalho, rodapé e botões."
+description: "Como criar, acompanhar a aprovação e enviar templates de WhatsApp, incluindo cabeçalho, rodapé e botões."
 ---
 
 Um **template** é um corpo de mensagem reutilizável que o WhatsApp precisa aprovar antes de você poder enviá-lo. Use templates para mensagens que a sua empresa inicia, como confirmações de pedido, lembretes e códigos de verificação.
 
-A Routa submete o template e acompanha o resultado. **A aprovação é decidida pelo provedor, no tempo dele.** Um template pertence a um **canal**: o mesmo nome pode estar aprovado em um canal e rejeitado em outro.
+Você cria o template, e a Routa o envia para análise e acompanha o resultado. **A aprovação é decidida pelo provedor, no tempo dele.** Um template pertence a um **canal**: o mesmo nome pode estar aprovado em um canal e rejeitado em outro.
 
 ## Ciclo de vida
 
@@ -85,7 +85,7 @@ Além dos templates que você cria pela API, a Routa lista os que **já existiam
 
 | Campo | Descrição |
 | --- | --- |
-| `origin` | `routa` para um template submetido pela Routa. `provider` para um template que já existia e foi importado. |
+| `origin` | `routa` para um template criado pela Routa. `provider` para um template que já existia e foi importado. |
 | `read_only` | `true` quando a Routa não consegue reproduzir o template importado. Sempre `false` quando `origin` é `routa`. |
 | `unsupported_components` | Lista dos componentes que a Routa não consegue reproduzir. Vazia quando `read_only` é `false`. |
 
@@ -110,7 +110,7 @@ A importação é **silenciosa**: ela não gera evento nem webhook, porque você
 | `limited_time_offer` | O template é uma oferta por tempo limitado. |
 | `other` | Outro componente que a Routa não consegue reproduzir. |
 
-## Submeter um template
+## Criar um template
 
 `POST /v1/templates` cria o template e o envia para análise. Informe o canal, o nome, o idioma, a categoria, o corpo com variáveis posicionais `{{1}}`, `{{2}}` e um [exemplo para cada variável](#exemplos-das-variáveis).
 
@@ -289,7 +289,7 @@ Editar e excluir um template são ações do **painel**. A API de dados não as 
 
 - Só é possível editar um template `failed` ou `rejected`, inclusive um importado do WhatsApp. Um template com a exclusão pedida não pode ser editado.
 - A edição substitui a categoria, o corpo, os exemplos e todos os componentes. Nome e idioma não mudam. Toda variável precisa de um exemplo, inclusive em um template que não tinha nenhum.
-- O template volta para `submitted`, o motivo da recusa e `failure_detail` são limpos, e o evento `template.updated` é gerado. Depois, o ciclo segue como em uma nova submissão.
+- O template volta para `submitted`, o motivo da recusa e `failure_detail` são limpos, e o evento `template.updated` é gerado. Depois, o ciclo segue como o de um template novo.
 - Um template importado e somente leitura deixa de ser `read_only` depois da edição, porque passa a ter um corpo e componentes que a Routa conhece. `origin` continua `provider`.
 
 ### Excluir
