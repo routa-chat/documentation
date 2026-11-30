@@ -1,16 +1,18 @@
 ---
 title: "Enviar um template"
-description: "Submeta um template, aguarde a aprovação e envie-o com parâmetros usando POST /v1/messages."
+description: "Submeta um template com os exemplos das variáveis, aguarde a aprovação e envie-o com os parâmetros do corpo, do cabeçalho e dos botões."
 ---
 
 Use um template para enviar uma mensagem aprovada pelo WhatsApp, com valores variáveis preenchidos por você. Para entender o ciclo de aprovação, veja [Templates](/concepts/templates).
 
 <Note>
-  Escopos necessários: `templates:write` para submeter, `templates:read` para consultar e `messages:write` para enviar.
+  Escopos necessários: `templates:write` para submeter, `templates:read` para consultar e `messages:write` para enviar. Para um cabeçalho de mídia, você também precisa de `media:write`.
 </Note>
 
 <Steps>
   <Step title="Submeta o template">
+    Envie um exemplo para cada variável em `variable_examples`. O primeiro item é o exemplo de `{{1}}`.
+
     <CodeGroup>
     ```bash cURL
     curl https://api.routa.chat/v1/templates \
@@ -21,7 +23,8 @@ Use um template para enviar uma mensagem aprovada pelo WhatsApp, com valores var
         "name": "confirmacao_pedido",
         "language": "pt_BR",
         "category": "utility",
-        "body_text": "Olá {{1}}! Seu pedido {{2}} foi confirmado."
+        "body_text": "Olá {{1}}! Seu pedido {{2}} foi confirmado.",
+        "variable_examples": ["Ana", "1234"]
       }'
     ```
 
@@ -32,13 +35,20 @@ Use um template para enviar uma mensagem aprovada pelo WhatsApp, com valores var
       language: 'pt_BR',
       category: 'utility',
       bodyText: 'Olá {{1}}! Seu pedido {{2}} foi confirmado.',
+      variableExamples: ['Ana', '1234'],
     })
 
     console.log(template.id, template.status)
     ```
     </CodeGroup>
 
-    A resposta traz `variables` com os placeholders do corpo e o `status` inicial.
+    <Warning>
+      Use valores inventados nos exemplos, nunca um dado pessoal ou um token real. Eles são guardados com o template, devolvidos pela API e enviados em eventos e webhooks.
+    </Warning>
+
+    A resposta traz o `status` inicial e `variables`, com o `index` e o `example` de cada variável do corpo. Um cabeçalho de texto ou um botão de URL com variável também exige o próprio `example`. Sem o exemplo de uma variável, a API responde `422 template_variables_invalid`. Veja [Exemplos das variáveis](/concepts/templates#exemplos-das-variáveis).
+
+    O `language` é o código que o WhatsApp usa, como `pt_BR` ou `en_US`, com sublinhado e não com hífen.
   </Step>
   <Step title="Aguarde a aprovação">
     O provedor decide no tempo dele. Acompanhe de duas formas:
@@ -68,7 +78,7 @@ Use um template para enviar uma mensagem aprovada pelo WhatsApp, com valores var
         "to": "+5581999999999",
         "template": {
           "id": "tmpl_01J8...",
-          "body_parameters": ["Ana", "#1234"]
+          "body_parameters": ["Ana", "1234"]
         }
       }'
     ```
@@ -77,27 +87,164 @@ Use um template para enviar uma mensagem aprovada pelo WhatsApp, com valores var
     await routa.messages.send({
       channel: 'chan_01J8...',
       to: '+5581999999999',
-      template: { id: 'tmpl_01J8...', bodyParameters: ['Ana', '#1234'] },
+      template: { id: 'tmpl_01J8...', bodyParameters: ['Ana', '1234'] },
     })
     ```
     </CodeGroup>
+
+    Se o cabeçalho ou um botão do template tem variável, ou se o cabeçalho é de mídia, envie também os campos de [Cabeçalho e botões](#cabeçalho-e-botões).
   </Step>
 </Steps>
+
+## Cabeçalho e botões
+
+Um envio leva **exatamente** o que o template pede, em todo envio:
+
+| O template tem | Envie em `template` |
+| --- | --- |
+| Variáveis no corpo | `body_parameters`: um valor por variável, o primeiro para `{{1}}`. |
+| Cabeçalho de texto com `{{1}}` | `header_parameter.text`. |
+| Cabeçalho de imagem, vídeo ou documento | `header_parameter.media_id`. Em um documento, também `header_parameter.filename`, se quiser. |
+| Botões de URL com `{{1}}` | `button_parameters`: um item `{ "index", "text" }` para cada um desses botões. |
+| Texto fixo, rodapé, resposta rápida, botão de telefone ou URL fixa | Nada. |
+
+Para saber o que um template pede, consulte-o em [`GET /v1/templates/{id}`](/api-reference/endpoint/templates/retrieve) e leia `variables` e `components`.
+
+### Texto no cabeçalho e valor nos botões
+
+Neste exemplo, o cabeçalho é `Pedido {{1}}`, o corpo é `Olá {{1}}, a fatura {{2}} chegou.`, o primeiro botão é uma resposta rápida e o segundo abre `https://exemplo.com/faturas/{{1}}`.
+
+<CodeGroup>
+```bash cURL
+curl https://api.routa.chat/v1/messages \
+  -H "Authorization: Bearer $ROUTA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "channel": "chan_01J8...",
+    "to": "+5581999999999",
+    "template": {
+      "id": "tmpl_01J8...",
+      "body_parameters": ["Ana", "1234"],
+      "header_parameter": { "text": "A-10" },
+      "button_parameters": [{ "index": 1, "text": "1234" }]
+    }
+  }'
+```
+
+```ts Node.js
+await routa.messages.send({
+  channel: 'chan_01J8...',
+  to: '+5581999999999',
+  template: {
+    id: 'tmpl_01J8...',
+    bodyParameters: ['Ana', '1234'],
+    headerParameter: { text: 'A-10' },
+    buttonParameters: [{ index: 1, text: '1234' }],
+  },
+})
+```
+</CodeGroup>
+
+- `index` é a posição do botão em `components.buttons`, a partir de 0. **Todos** os botões contam, de qualquer tipo. No exemplo, a resposta rápida é o botão `0`, então o botão de URL é o `1`.
+- `text` substitui só o `{{1}}` da URL. Não envie a URL inteira.
+- A Routa acrescenta o `text` à URL exatamente como ele chega. Aplique o *percent-encoding* antes, uma única vez: um espaço vira `%20`, e `ç` vira `%C3%A7`. No Node.js, `encodeURIComponent()` serve para um trecho do caminho ou um valor de query. O SDK não codifica por você.
+
+### Arquivo no cabeçalho
+
+Para um cabeçalho de mídia, envie o arquivo com [`POST /v1/media`](/api-reference/endpoint/media/upload) e use o `id` (`med_...`) em `header_parameter.media_id`. Você informa o arquivo em **todo** envio. A amostra usada para criar o template (`tmedia_...`, de `POST /v1/templates/media`) não é reaproveitada.
+
+<CodeGroup>
+```bash cURL
+# 1. Envie o arquivo e guarde o id da resposta
+curl https://api.routa.chat/v1/media \
+  -H "Authorization: Bearer $ROUTA_API_KEY" \
+  -H "Content-Type: application/pdf" \
+  --data-binary @fatura.pdf
+
+# 2. Envie o template com o arquivo
+curl https://api.routa.chat/v1/messages \
+  -H "Authorization: Bearer $ROUTA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: $(uuidgen)" \
+  -d '{
+    "channel": "chan_01J8...",
+    "to": "+5581999999999",
+    "template": {
+      "id": "tmpl_01J8...",
+      "header_parameter": { "media_id": "med_01J8...", "filename": "fatura.pdf" }
+    }
+  }'
+```
+
+```ts Node.js
+import { readFile } from 'node:fs/promises'
+
+// 1. Envie o arquivo
+const file = await routa.media.upload({
+  file: await readFile('./fatura.pdf'),
+  contentType: 'application/pdf',
+})
+
+// 2. Envie o template com o arquivo
+await routa.messages.send({
+  channel: 'chan_01J8...',
+  to: '+5581999999999',
+  template: {
+    id: 'tmpl_01J8...',
+    headerParameter: { mediaId: file.id, filename: 'fatura.pdf' },
+  },
+})
+```
+</CodeGroup>
+
+O tipo do arquivo precisa combinar com o formato do cabeçalho:
+
+| Formato do cabeçalho | Tipos aceitos |
+| --- | --- |
+| `image` | `image/jpeg`, `image/png` |
+| `video` | `video/mp4` |
+| `document` | `application/pdf` |
+
+- O arquivo precisa ser deste projeto e estar `ready`.
+- Um arquivo **recebido** de um contato é recusado. Envie-o de novo com `POST /v1/media` e use o `id` novo.
+- `filename` é o nome que o destinatário vê. Ele só vale em um cabeçalho de documento.
+- Se o arquivo deixar de estar disponível antes do envio, por exemplo porque a [retenção da mídia](/concepts/media#retenção) venceu, a mensagem termina `failed` com `failure_code: media_unavailable`.
+
+### Valores recusados
+
+A API recusa no aceite, com `422 content_rejected`:
+
+- Um parâmetro que falta ou que sobra, um `index` repetido, ou um item para um botão que não tem variável.
+- `text` e `media_id` juntos, `media_id` em um cabeçalho de texto, `text` em um cabeçalho de mídia, ou `filename` fora de um cabeçalho de documento.
+- Um `text`, `media_id` ou `filename` do cabeçalho, ou o `text` de um botão, vazio ou só com espaços.
+- Um valor de `body_parameters` ou do texto do cabeçalho com quebra de linha, tabulação ou mais de 4 espaços seguidos.
+- Um valor de botão com qualquer caractere fora do ASCII visível, como espaço, quebra de linha, letra acentuada ou emoji.
+
+`message` diz qual campo falhou e nunca repete o valor. Uma requisição recusada não grava a mensagem e não consome franquia.
+
+<Info>
+  Os valores enviados ficam em `content` da mensagem, e seguem em eventos e webhooks, inclusive o `filename`.
+</Info>
 
 ## Regras de validação
 
 A Routa valida o template no aceite, então estes erros voltam na hora:
 
-| Código | Causa |
-| --- | --- |
-| `template_not_found` | O template não existe neste projeto (`404`). |
-| `template_not_approved` | O template ainda não foi aprovado, ou foi rejeitado ou desativado (`422`). |
-| `template_paused` | O provedor pausou o template (`422`). |
-| `template_not_sendable` | O template é somente leitura (importado do WhatsApp) ou está sendo excluído (`422`). Use outro template. |
-| `content_rejected` | A quantidade de `body_parameters` não bate com as variáveis do template (`422`). |
+| Código | Status | Causa |
+| --- | --- | --- |
+| `template_not_found` | `404` | O template não existe neste projeto. |
+| `template_not_approved` | `422` | O template ainda não foi aprovado, ou foi rejeitado ou desativado. |
+| `template_paused` | `422` | O provedor pausou o template. |
+| `template_not_sendable` | `422` | O template é somente leitura (importado do WhatsApp) ou está sendo excluído. Use outro template. |
+| `content_rejected` | `422` | Um parâmetro do corpo, do cabeçalho ou de um botão falta, sobra, está mal combinado ou tem um [valor recusado](#valores-recusados). |
+| `media_not_found` | `404` | `header_parameter.media_id` não é um arquivo deste projeto. |
+| `media_not_ready` | `422` | O arquivo do cabeçalho não está disponível. Envie-o de novo. |
+| `media_content_type_rejected` | `422` | O tipo do arquivo não combina com o formato do cabeçalho. |
+| `request_invalid` | `422` | Um campo falta ou tem o tipo errado. `error.param` diz qual, como `template.button_parameters.0.index`. |
 
-Ao **submeter**, a Routa também recusa na hora um nome, um corpo ou botões que o WhatsApp rejeitaria (`template_name_invalid`, `template_variables_invalid`, `template_components_invalid`, com `error.param`). Veja [Regras de validação no aceite](/concepts/templates#regras-de-validação-no-aceite).
+Ao **submeter**, a Routa também recusa na hora um nome, um corpo, um cabeçalho ou botões que o WhatsApp rejeitaria, e uma variável sem exemplo (`template_name_invalid`, `template_variables_invalid` e `template_components_invalid`). Veja [Regras de validação no aceite](/concepts/templates#regras-de-validação-no-aceite).
 
 <Info>
-  `templates.submit()` aceita `components` (cabeçalho, rodapé e botões) a partir da versão 0.3.0 do SDK, e `templates.uploadMedia()` envia o arquivo de um cabeçalho de mídia. Veja [Templates no SDK](/sdk/templates) e [Componentes ricos](/concepts/templates#componentes-ricos).
+  No SDK, `variableExamples`, `example`, `headerParameter` e `buttonParameters` existem a partir da versão 0.5.0. Uma versão anterior não envia os exemplos, e a API recusa o `submit()` de um template com variável. Veja [Atualizar o SDK](/sdk/upgrading). `components` e `templates.uploadMedia()` existem desde a 0.3.0. Veja [Templates no SDK](/sdk/templates) e [Componentes ricos](/concepts/templates#componentes-ricos).
 </Info>
