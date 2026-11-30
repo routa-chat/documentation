@@ -36,14 +36,17 @@ const template = await routa.templates.submit({
   language: 'pt_BR',
   category: 'utility',
   bodyText: 'Olá {{1}}! Seu pedido {{2}} foi confirmado.',
+  variableExamples: ['Ana', '1234'],
 })
 
 console.log(template.id, template.status) // "tmpl_...", "submitted"
 ```
 
+Toda variável precisa de um exemplo, e `variableExamples` existe a partir da versão 0.5.0. Use valores inventados: sem dado pessoal nem token real. Veja [Variáveis e exemplos](/sdk/templates#variáveis-e-exemplos).
+
 | Método | Descrição |
 | --- | --- |
-| `submit(params)` | Cria o template e o envia para aprovação. Aceita `components`. |
+| `submit(params)` | Cria o template e o envia para aprovação. Aceita `variableExamples` e `components`. |
 | `uploadMedia({ file, contentType })` | Envia o arquivo de um cabeçalho de imagem, vídeo ou documento. |
 | `retrieve(id)` | Consulta um template e o status de aprovação. |
 | `list({ channel?, limit?, cursor? })` | Lista templates, com paginação automática. |
