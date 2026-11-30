@@ -15,250 +15,503 @@
     "href": "https://routa.chat"
   },
   "navigation": {
-    "tabs": [
+    "languages": [
       {
-        "tab": "Documentação",
-        "groups": [
+        "language": "pt-BR",
+        "default": true,
+        "tabs": [
           {
-            "group": "Comece aqui",
-            "pages": [
-              "index",
-              "quickstart",
-              "authentication",
-              "environments"
-            ]
-          },
-          {
-            "group": "Conceitos",
-            "pages": [
-              "concepts/data-model",
-              "concepts/messages",
-              "concepts/events",
-              "concepts/templates",
-              "concepts/media"
-            ]
-          },
-          {
-            "group": "Guias",
-            "pages": [
-              "guides/send-text-message",
-              "guides/send-template-message",
-              "guides/receive-messages",
-              "guides/track-delivery"
-            ]
-          },
-          {
-            "group": "Webhooks",
-            "pages": [
-              "webhooks/overview",
-              "webhooks/signatures",
-              "webhooks/retries-and-replay",
-              "webhooks/event-types",
-              "webhooks/reconciliation"
-            ]
-          },
-          {
-            "group": "Confiabilidade",
-            "pages": [
-              "reliability/idempotency",
-              "reliability/rate-limits",
-              "reliability/pagination",
-              "reliability/delivery-guarantees"
-            ]
-          },
-          {
-            "group": "Erros",
-            "pages": [
-              "errors/overview",
-              "errors/error-codes"
-            ]
-          },
-          {
-            "group": "Uso e cobrança",
-            "pages": [
-              "billing/usage",
-              "billing/plans-and-quota"
-            ]
-          },
-          {
-            "group": "Parceiros",
-            "pages": [
-              "partners/overview",
-              "partners/onboarding",
-              "partners/signed-link",
-              "partners/partner-keys",
-              "partners/webhook"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Referência da API",
-        "groups": [
-          {
-            "group": "Introdução",
-            "pages": [
-              "api-reference/introduction"
-            ]
-          },
-          {
-            "group": "Mensagens",
-            "pages": [
-              "api-reference/endpoint/messages/send",
-              "api-reference/endpoint/messages/list",
-              "api-reference/endpoint/messages/retrieve",
-              "api-reference/endpoint/messages/mark-read"
-            ]
-          },
-          {
-            "group": "Eventos",
-            "pages": [
-              "api-reference/endpoint/events/list"
-            ]
-          },
-          {
-            "group": "Webhooks",
-            "pages": [
-              "api-reference/endpoint/webhooks/create",
-              "api-reference/endpoint/webhooks/list",
-              "api-reference/endpoint/webhooks/retrieve",
-              "api-reference/endpoint/webhooks/update",
-              "api-reference/endpoint/webhooks/rotate-secret",
-              "api-reference/endpoint/webhooks/disable",
-              "api-reference/endpoint/webhooks/enable",
-              "api-reference/endpoint/webhooks/list-deliveries",
-              "api-reference/endpoint/webhooks/replay-delivery",
-              "api-reference/endpoint/webhooks/replay-deliveries"
-            ]
-          },
-          {
-            "group": "Templates",
-            "pages": [
-              "api-reference/endpoint/templates/create",
-              "api-reference/endpoint/templates/list",
-              "api-reference/endpoint/templates/retrieve",
-              "api-reference/endpoint/templates/upload-media"
-            ]
-          },
-          {
-            "group": "Mídia",
-            "pages": [
-              "api-reference/endpoint/media/upload",
-              "api-reference/endpoint/media/retrieve"
-            ]
-          },
-          {
-            "group": "Uso",
-            "pages": [
-              "api-reference/endpoint/usage/retrieve"
-            ]
-          },
-          {
-            "group": "Identidade",
-            "pages": [
-              "api-reference/endpoint/identity/whoami"
-            ]
-          },
-          {
-            "group": "Parceiros",
-            "pages": [
+            "tab": "Documentação",
+            "groups": [
               {
-                "group": "Projetos",
+                "group": "Comece aqui",
                 "pages": [
-                  "api-reference/endpoint/partner/create-project",
-                  "api-reference/endpoint/partner/list-projects",
-                  "api-reference/endpoint/partner/retrieve-project",
-                  "api-reference/endpoint/partner/update-project",
-                  "api-reference/endpoint/partner/delete-project",
-                  "api-reference/endpoint/partner/create-project-api-key",
-                  "api-reference/endpoint/partner/rotate-project-api-key",
-                  "api-reference/endpoint/partner/revoke-project-api-key"
+                  "index",
+                  "quickstart",
+                  "authentication",
+                  "environments"
                 ]
               },
               {
-                "group": "Canais",
+                "group": "Conceitos",
                 "pages": [
-                  "api-reference/endpoint/partner/list-channels",
-                  "api-reference/endpoint/partner/delete-channel"
+                  "concepts/data-model",
+                  "concepts/messages",
+                  "concepts/events",
+                  "concepts/templates",
+                  "concepts/media"
                 ]
               },
               {
-                "group": "Webhook da organização",
+                "group": "Guias",
                 "pages": [
-                  "api-reference/endpoint/partner/retrieve-webhook",
-                  "api-reference/endpoint/partner/set-webhook",
-                  "api-reference/endpoint/partner/rotate-webhook-secret"
+                  "guides/send-text-message",
+                  "guides/send-template-message",
+                  "guides/receive-messages",
+                  "guides/track-delivery"
+                ]
+              },
+              {
+                "group": "Webhooks",
+                "pages": [
+                  "webhooks/overview",
+                  "webhooks/signatures",
+                  "webhooks/retries-and-replay",
+                  "webhooks/event-types",
+                  "webhooks/reconciliation"
+                ]
+              },
+              {
+                "group": "Confiabilidade",
+                "pages": [
+                  "reliability/idempotency",
+                  "reliability/rate-limits",
+                  "reliability/pagination",
+                  "reliability/delivery-guarantees"
+                ]
+              },
+              {
+                "group": "Erros",
+                "pages": [
+                  "errors/overview",
+                  "errors/error-codes"
+                ]
+              },
+              {
+                "group": "Uso e cobrança",
+                "pages": [
+                  "billing/usage",
+                  "billing/plans-and-quota"
+                ]
+              },
+              {
+                "group": "Parceiros",
+                "pages": [
+                  "partners/overview",
+                  "partners/onboarding",
+                  "partners/signed-link",
+                  "partners/partner-keys",
+                  "partners/webhook"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "Referência da API",
+            "groups": [
+              {
+                "group": "Introdução",
+                "pages": [
+                  "api-reference/introduction"
+                ]
+              },
+              {
+                "group": "Mensagens",
+                "pages": [
+                  "api-reference/endpoint/messages/send",
+                  "api-reference/endpoint/messages/list",
+                  "api-reference/endpoint/messages/retrieve",
+                  "api-reference/endpoint/messages/mark-read"
+                ]
+              },
+              {
+                "group": "Eventos",
+                "pages": [
+                  "api-reference/endpoint/events/list"
+                ]
+              },
+              {
+                "group": "Webhooks",
+                "pages": [
+                  "api-reference/endpoint/webhooks/create",
+                  "api-reference/endpoint/webhooks/list",
+                  "api-reference/endpoint/webhooks/retrieve",
+                  "api-reference/endpoint/webhooks/update",
+                  "api-reference/endpoint/webhooks/rotate-secret",
+                  "api-reference/endpoint/webhooks/disable",
+                  "api-reference/endpoint/webhooks/enable",
+                  "api-reference/endpoint/webhooks/list-deliveries",
+                  "api-reference/endpoint/webhooks/replay-delivery",
+                  "api-reference/endpoint/webhooks/replay-deliveries"
+                ]
+              },
+              {
+                "group": "Templates",
+                "pages": [
+                  "api-reference/endpoint/templates/create",
+                  "api-reference/endpoint/templates/list",
+                  "api-reference/endpoint/templates/retrieve",
+                  "api-reference/endpoint/templates/upload-media"
+                ]
+              },
+              {
+                "group": "Mídia",
+                "pages": [
+                  "api-reference/endpoint/media/upload",
+                  "api-reference/endpoint/media/retrieve"
+                ]
+              },
+              {
+                "group": "Uso",
+                "pages": [
+                  "api-reference/endpoint/usage/retrieve"
+                ]
+              },
+              {
+                "group": "Identidade",
+                "pages": [
+                  "api-reference/endpoint/identity/whoami"
+                ]
+              },
+              {
+                "group": "Parceiros",
+                "pages": [
+                  {
+                    "group": "Projetos",
+                    "pages": [
+                      "api-reference/endpoint/partner/create-project",
+                      "api-reference/endpoint/partner/list-projects",
+                      "api-reference/endpoint/partner/retrieve-project",
+                      "api-reference/endpoint/partner/update-project",
+                      "api-reference/endpoint/partner/delete-project",
+                      "api-reference/endpoint/partner/create-project-api-key",
+                      "api-reference/endpoint/partner/rotate-project-api-key",
+                      "api-reference/endpoint/partner/revoke-project-api-key"
+                    ]
+                  },
+                  {
+                    "group": "Canais",
+                    "pages": [
+                      "api-reference/endpoint/partner/list-channels",
+                      "api-reference/endpoint/partner/delete-channel"
+                    ]
+                  },
+                  {
+                    "group": "Webhook da organização",
+                    "pages": [
+                      "api-reference/endpoint/partner/retrieve-webhook",
+                      "api-reference/endpoint/partner/set-webhook",
+                      "api-reference/endpoint/partner/rotate-webhook-secret"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "SDK Node.js",
+            "groups": [
+              {
+                "group": "Comece aqui",
+                "pages": [
+                  "sdk/overview",
+                  "sdk/configuration"
+                ]
+              },
+              {
+                "group": "Recursos",
+                "pages": [
+                  "sdk/messages",
+                  "sdk/templates",
+                  "sdk/media",
+                  "sdk/webhooks",
+                  "sdk/pagination",
+                  "sdk/resources",
+                  "sdk/partner"
+                ]
+              },
+              {
+                "group": "Guias",
+                "pages": [
+                  "sdk/error-handling",
+                  "sdk/typescript",
+                  "sdk/upgrading"
                 ]
               }
             ]
           }
-        ]
+        ],
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Painel",
+              "href": "https://app.routa.chat",
+              "icon": "gauge"
+            },
+            {
+              "anchor": "SDK no GitHub",
+              "href": "https://github.com/routa-chat/routa-nodejs-sdk",
+              "icon": "github"
+            },
+            {
+              "anchor": "Site",
+              "href": "https://routa.chat",
+              "icon": "globe"
+            }
+          ]
+        },
+        "navbar": {
+          "links": [
+            {
+              "label": "Suporte",
+              "href": "mailto:contato@routa.chat"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Abrir o painel",
+            "href": "https://app.routa.chat"
+          }
+        }
       },
       {
-        "tab": "SDK Node.js",
-        "groups": [
+        "language": "en",
+        "tabs": [
           {
-            "group": "Comece aqui",
-            "pages": [
-              "sdk/overview",
-              "sdk/configuration"
+            "tab": "Documentation",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/index",
+                  "en/quickstart",
+                  "en/authentication",
+                  "en/environments"
+                ]
+              },
+              {
+                "group": "Concepts",
+                "pages": [
+                  "en/concepts/data-model",
+                  "en/concepts/messages",
+                  "en/concepts/events",
+                  "en/concepts/templates",
+                  "en/concepts/media"
+                ]
+              },
+              {
+                "group": "Guides",
+                "pages": [
+                  "en/guides/send-text-message",
+                  "en/guides/send-template-message",
+                  "en/guides/receive-messages",
+                  "en/guides/track-delivery"
+                ]
+              },
+              {
+                "group": "Webhooks",
+                "pages": [
+                  "en/webhooks/overview",
+                  "en/webhooks/signatures",
+                  "en/webhooks/retries-and-replay",
+                  "en/webhooks/event-types",
+                  "en/webhooks/reconciliation"
+                ]
+              },
+              {
+                "group": "Reliability",
+                "pages": [
+                  "en/reliability/idempotency",
+                  "en/reliability/rate-limits",
+                  "en/reliability/pagination",
+                  "en/reliability/delivery-guarantees"
+                ]
+              },
+              {
+                "group": "Errors",
+                "pages": [
+                  "en/errors/overview",
+                  "en/errors/error-codes"
+                ]
+              },
+              {
+                "group": "Usage and billing",
+                "pages": [
+                  "en/billing/usage",
+                  "en/billing/plans-and-quota"
+                ]
+              },
+              {
+                "group": "Partners",
+                "pages": [
+                  "en/partners/overview",
+                  "en/partners/onboarding",
+                  "en/partners/signed-link",
+                  "en/partners/partner-keys",
+                  "en/partners/webhook"
+                ]
+              }
             ]
           },
           {
-            "group": "Recursos",
-            "pages": [
-              "sdk/messages",
-              "sdk/templates",
-              "sdk/media",
-              "sdk/webhooks",
-              "sdk/pagination",
-              "sdk/resources",
-              "sdk/partner"
+            "tab": "API reference",
+            "groups": [
+              {
+                "group": "Introduction",
+                "pages": [
+                  "en/api-reference/introduction"
+                ]
+              },
+              {
+                "group": "Messages",
+                "pages": [
+                  "en/api-reference/endpoint/messages/send",
+                  "en/api-reference/endpoint/messages/list",
+                  "en/api-reference/endpoint/messages/retrieve",
+                  "en/api-reference/endpoint/messages/mark-read"
+                ]
+              },
+              {
+                "group": "Events",
+                "pages": [
+                  "en/api-reference/endpoint/events/list"
+                ]
+              },
+              {
+                "group": "Webhooks",
+                "pages": [
+                  "en/api-reference/endpoint/webhooks/create",
+                  "en/api-reference/endpoint/webhooks/list",
+                  "en/api-reference/endpoint/webhooks/retrieve",
+                  "en/api-reference/endpoint/webhooks/update",
+                  "en/api-reference/endpoint/webhooks/rotate-secret",
+                  "en/api-reference/endpoint/webhooks/disable",
+                  "en/api-reference/endpoint/webhooks/enable",
+                  "en/api-reference/endpoint/webhooks/list-deliveries",
+                  "en/api-reference/endpoint/webhooks/replay-delivery",
+                  "en/api-reference/endpoint/webhooks/replay-deliveries"
+                ]
+              },
+              {
+                "group": "Templates",
+                "pages": [
+                  "en/api-reference/endpoint/templates/create",
+                  "en/api-reference/endpoint/templates/list",
+                  "en/api-reference/endpoint/templates/retrieve",
+                  "en/api-reference/endpoint/templates/upload-media"
+                ]
+              },
+              {
+                "group": "Media",
+                "pages": [
+                  "en/api-reference/endpoint/media/upload",
+                  "en/api-reference/endpoint/media/retrieve"
+                ]
+              },
+              {
+                "group": "Usage",
+                "pages": [
+                  "en/api-reference/endpoint/usage/retrieve"
+                ]
+              },
+              {
+                "group": "Identity",
+                "pages": [
+                  "en/api-reference/endpoint/identity/whoami"
+                ]
+              },
+              {
+                "group": "Partners",
+                "pages": [
+                  {
+                    "group": "Projects",
+                    "pages": [
+                      "en/api-reference/endpoint/partner/create-project",
+                      "en/api-reference/endpoint/partner/list-projects",
+                      "en/api-reference/endpoint/partner/retrieve-project",
+                      "en/api-reference/endpoint/partner/update-project",
+                      "en/api-reference/endpoint/partner/delete-project",
+                      "en/api-reference/endpoint/partner/create-project-api-key",
+                      "en/api-reference/endpoint/partner/rotate-project-api-key",
+                      "en/api-reference/endpoint/partner/revoke-project-api-key"
+                    ]
+                  },
+                  {
+                    "group": "Channels",
+                    "pages": [
+                      "en/api-reference/endpoint/partner/list-channels",
+                      "en/api-reference/endpoint/partner/delete-channel"
+                    ]
+                  },
+                  {
+                    "group": "Organization webhook",
+                    "pages": [
+                      "en/api-reference/endpoint/partner/retrieve-webhook",
+                      "en/api-reference/endpoint/partner/set-webhook",
+                      "en/api-reference/endpoint/partner/rotate-webhook-secret"
+                    ]
+                  }
+                ]
+              }
             ]
           },
           {
-            "group": "Guias",
-            "pages": [
-              "sdk/error-handling",
-              "sdk/typescript",
-              "sdk/upgrading"
+            "tab": "Node.js SDK",
+            "groups": [
+              {
+                "group": "Get started",
+                "pages": [
+                  "en/sdk/overview",
+                  "en/sdk/configuration"
+                ]
+              },
+              {
+                "group": "Resources",
+                "pages": [
+                  "en/sdk/messages",
+                  "en/sdk/templates",
+                  "en/sdk/media",
+                  "en/sdk/webhooks",
+                  "en/sdk/pagination",
+                  "en/sdk/resources",
+                  "en/sdk/partner"
+                ]
+              },
+              {
+                "group": "Guides",
+                "pages": [
+                  "en/sdk/error-handling",
+                  "en/sdk/typescript",
+                  "en/sdk/upgrading"
+                ]
+              }
             ]
           }
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Painel",
-          "href": "https://app.routa.chat",
-          "icon": "gauge"
+        ],
+        "global": {
+          "anchors": [
+            {
+              "anchor": "Dashboard",
+              "href": "https://app.routa.chat",
+              "icon": "gauge"
+            },
+            {
+              "anchor": "SDK on GitHub",
+              "href": "https://github.com/routa-chat/routa-nodejs-sdk",
+              "icon": "github"
+            },
+            {
+              "anchor": "Website",
+              "href": "https://routa.chat",
+              "icon": "globe"
+            }
+          ]
         },
-        {
-          "anchor": "SDK no GitHub",
-          "href": "https://github.com/routa-chat/routa-nodejs-sdk",
-          "icon": "github"
-        },
-        {
-          "anchor": "Site",
-          "href": "https://routa.chat",
-          "icon": "globe"
+        "navbar": {
+          "links": [
+            {
+              "label": "Support",
+              "href": "mailto:contato@routa.chat"
+            }
+          ],
+          "primary": {
+            "type": "button",
+            "label": "Open dashboard",
+            "href": "https://app.routa.chat"
+          }
         }
-      ]
-    }
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Suporte",
-        "href": "mailto:contato@routa.chat"
       }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Abrir o painel",
-      "href": "https://app.routa.chat"
-    }
+    ]
   },
   "contextual": {
     "options": [
