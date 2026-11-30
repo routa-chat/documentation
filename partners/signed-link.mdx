@@ -13,7 +13,7 @@ A assinatura prova que o link vem de você. Ela usa o **segredo de assinatura** 
 
 ## Parâmetros
 
-O link leva estes parâmetros e **nada além disso**. Um parâmetro desconhecido ou repetido torna o link inválido.
+O link leva estes parâmetros e, além deles, apenas o [`lang`](#idioma-da-página), opcional e fora da assinatura. Um parâmetro desconhecido ou repetido torna o link inválido.
 
 | Parâmetro | Obrigatório | O que é |
 | --- | --- | --- |
@@ -87,6 +87,25 @@ const url = `https://app.routa.chat/connect/${partnerId}?${new URLSearchParams({
   `buildOnboardingLink` do SDK é uma função pura: ela não faz requisições e valida os parâmetros localmente. Isso importa, porque a Routa responde a todo link inválido com a mesma mensagem, sem dizer o motivo. O SDK é o único lugar onde você descobre por que um valor seria recusado. Ele está marcado como experimental.
 </Note>
 
+## Idioma da página
+
+A página de conexão existe em português e em inglês. Para escolher o idioma, acrescente `lang` ao link já assinado:
+
+```text
+https://app.routa.chat/connect/{partner_id}?…&signature=…&lang=pt-BR
+```
+
+```ts Node.js (SDK)
+const link = await buildOnboardingLink(params)
+const url = `${link}&lang=en` // `buildOnboardingLink` não tem um parâmetro de idioma
+```
+
+- Os valores são `pt-BR` ou `en`, escritos exatamente assim. Outro valor, como `pt_BR` ou `pt`, é ignorado, e o link continua válido.
+- `lang` **não entra na assinatura**. Não o inclua na string assinada.
+- Sem `lang`, a página usa o idioma que a pessoa já tinha escolhido na Routa ou, sem uma escolha, o primeiro idioma do navegador: português para qualquer variante de português, inglês para os demais.
+- Quem está com a sessão aberta em uma conta da Routa vê o idioma da conta, mesmo com `lang` no link.
+- A pessoa pode trocar o idioma na própria página.
+
 ## Validade
 
 A Routa aceita o link por **10 minutos** depois de `ts`, e até 60 segundos à frente do relógio dela, para tolerar diferença entre relógios. Dentro dessa janela, o cliente pode abrir o mesmo link mais de uma vez.
@@ -150,7 +169,7 @@ Toda forma de link ruim recebe a **mesma resposta**: o cliente vê "este link n�
 - `partner_id` desconhecido ou assinatura errada;
 - `ts` fora da janela;
 - `redirect_url` que não é `https` ou não está em uma origem registrada;
-- parâmetro malformado, desconhecido ou repetido;
+- parâmetro malformado, desconhecido ou repetido, com exceção do [`lang`](#idioma-da-página);
 - um plano sem a API de parceiros.
 
 Se os seus links são recusados, confira nesta ordem:
