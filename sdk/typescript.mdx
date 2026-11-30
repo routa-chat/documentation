@@ -59,7 +59,7 @@ O `TemplateMediaId` é diferente do `MediaId`: o primeiro identifica o arquivo d
 Para outros prefixos, existem os genéricos `Id<Prefix>`, `isPrefixedId` e `toId`.
 
 <Note>
-  O campo `channel` de `messages.send()` e de `templates.submit()` aceita uma `string` comum. Já os ids de recurso em `retrieve` exigem o tipo *branded*. A exceção é `mediaId` em um cabeçalho de template, que também exige um `TemplateMediaId`.
+  O campo `channel` de `messages.send()` e de `templates.submit()` aceita uma `string` comum. Já os ids de recurso em `retrieve` exigem o tipo *branded*. Os dois campos `mediaId` também exigem: um `TemplateMediaId` em um cabeçalho de `templates.submit()` e um `MediaId` em `headerParameter`, de `messages.send()`.
 </Note>
 
 ## Tipos exportados
@@ -100,6 +100,12 @@ import type {
   TemplateFailureCode,
   TemplateOrigin,
   TemplateUnsupportedComponent,
+  // O que você envia em messages.send() e lê do conteúdo de um template
+  SendMessageTemplateParams,
+  SendMessageTemplateHeaderParameter,
+  SendMessageTemplateButtonParameter,
+  MessageTemplateHeaderParameter,
+  MessageTemplateButtonParameter,
   // O que você envia em templates.submit()
   SubmitTemplateParams,
   TemplateComponentsInput,
@@ -156,4 +162,4 @@ function describe(message: Message): string {
 
 ## Convenções de nomes
 
-O SDK expõe os campos da API em *camelCase* (`deliveredAt`, `nextCursor`), exceto em três lugares que preservam o formato da API: `content` de mensagens (`media_id`, `template_id`, `body_parameters`), `data` de eventos e `components` de um template lido (`media_id`, `phone_number`).
+O SDK expõe os campos da API em *camelCase* (`deliveredAt`, `nextCursor`), exceto em três lugares que preservam o formato da API: `content` de mensagens (`media_id`, `template_id`, `body_parameters`, `header_parameter`, `button_parameters`), `data` de eventos e `components` de um template lido (`media_id`, `phone_number`).
