@@ -91,6 +91,13 @@ Os tipos e tamanhos seguem os limites do WhatsApp. Um tipo fora da tabela retorn
 
 A mídia é mantida por **90 dias**. Depois disso, o objeto passa a `unavailable`.
 
-<Info>
-  Para cabeçalhos de template, use o endpoint próprio [`POST /v1/templates/media`](/api-reference/endpoint/templates/upload-media). Ele tem tipos e limites específicos. Veja [Templates](/concepts/templates).
-</Info>
+## Mídia em templates
+
+Um cabeçalho de mídia usa dois arquivos, enviados por endpoints diferentes:
+
+| Quando | Endpoint | O `id` vai em |
+| --- | --- | --- |
+| Ao criar o template: a amostra que o WhatsApp analisa. | [`POST /v1/templates/media`](/api-reference/endpoint/templates/upload-media) (`tmedia_...`) | `components.header.media_id` |
+| Em cada envio: o arquivo que o destinatário recebe. | [`POST /v1/media`](/api-reference/endpoint/media/upload) (`med_...`) | `template.header_parameter.media_id` |
+
+`POST /v1/templates/media` tem tipos e limites específicos. Veja [Templates](/concepts/templates#cabeçalho). No envio, o arquivo precisa ser um que você enviou: um arquivo recebido de um contato é recusado. Veja [Arquivo no cabeçalho](/guides/send-template-message#arquivo-no-cabeçalho).
