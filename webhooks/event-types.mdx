@@ -56,6 +56,46 @@ Para assinar um grupo inteiro, use um curinga no `subscribed_types` do endpoint:
   Um evento de mensagem sempre carrega o estado completo da mensagem naquele momento. Se você perder `message.sent` mas receber `message.delivered`, ainda tem `sent_at` e todos os campos.
 </Note>
 
+Em um envio de template, `data.content` traz também `header_parameter` e `button_parameters`, com os valores como você os enviou: o `media_id` do arquivo, nunca uma URL. As duas chaves ficam ausentes quando o template não pede nada ali. Neste exemplo, o arquivo do cabeçalho deixou de estar disponível antes do envio:
+
+```json message.failed
+{
+  "id": "evt_01J8...",
+  "type": "message.failed",
+  "api_version": "v1",
+  "schema_version": 1,
+  "project_id": "proj_01J8...",
+  "external_ref": null,
+  "sequence": 918310,
+  "occurred_at": "2026-09-04T13:30:02.118Z",
+  "recorded_at": "2026-09-04T13:30:02.240Z",
+  "data": {
+    "id": "msg_01J8...",
+    "channel": "chan_01J8...",
+    "direction": "outbound",
+    "origin": "api",
+    "from": "+5581988888888",
+    "to": "+5581999999999",
+    "content": {
+      "type": "template",
+      "template_id": "tmpl_01J8...",
+      "body_parameters": ["Ana", "1234"],
+      "header_parameter": { "media_id": "med_01J8...", "filename": "fatura.pdf" },
+      "button_parameters": [{ "index": 1, "text": "1234" }]
+    },
+    "content_redacted_at": null,
+    "status": "failed",
+    "failure_code": "media_unavailable",
+    "metadata": { "order_id": "1234" },
+    "accepted_at": "2026-09-04T13:30:01.007Z",
+    "sent_at": null,
+    "delivered_at": null,
+    "read_at": null,
+    "failed_at": "2026-09-04T13:30:02.118Z"
+  }
+}
+```
+
 Mensagens enviadas pelo app do WhatsApp Business não têm `message.accepted`, e o histórico importado na conexão do canal não gera evento algum. Veja [Mensagens enviadas pelo app do WhatsApp Business](/concepts/messages#mensagens-enviadas-pelo-app-do-whatsapp-business).
 
 ## Eventos de canal
@@ -124,6 +164,8 @@ Disparado quando o status de um canal muda. Os casos mais comuns:
 
 A importação de um template que já existia no WhatsApp **não** gera evento. Veja [Templates importados](/concepts/templates#templates-importados).
 
+`data` traz os [exemplos das variáveis](/concepts/templates#exemplos-das-variáveis) em `variables[].example`, `components.header.example` e `components.buttons[].example`. Quando não há exemplo, como em um template antigo ou importado, a chave fica ausente. Não coloque dado pessoal nem token real em um exemplo: ele viaja em todos os eventos do template.
+
 ```json template.approved
 {
   "id": "evt_01J8...",
@@ -142,7 +184,21 @@ A importação de um template que já existia no WhatsApp **não** gera evento. 
     "language": "pt_BR",
     "category": "utility",
     "body_text": "Olá {{1}}! Seu pedido {{2}} foi confirmado.",
-    "variables": [{ "index": 1 }, { "index": 2 }],
+    "variables": [
+      { "index": 1, "example": "Ana" },
+      { "index": 2, "example": "1234" }
+    ],
+    "components": {
+      "header": { "kind": "text", "text": "Pedido {{1}}", "example": "A-10" },
+      "buttons": [
+        {
+          "kind": "url",
+          "text": "Acompanhar",
+          "url": "https://exemplo.com/pedidos/{{1}}",
+          "example": "1234"
+        }
+      ]
+    },
     "status": "approved",
     "rejection_reason": null,
     "failure_code": null,
@@ -179,7 +235,21 @@ A importação de um template que já existia no WhatsApp **não** gera evento. 
     "category": "marketing",
     "previous_category": "utility",
     "body_text": "Olá {{1}}! Seu pedido {{2}} foi confirmado.",
-    "variables": [{ "index": 1 }, { "index": 2 }],
+    "variables": [
+      { "index": 1, "example": "Ana" },
+      { "index": 2, "example": "1234" }
+    ],
+    "components": {
+      "header": { "kind": "text", "text": "Pedido {{1}}", "example": "A-10" },
+      "buttons": [
+        {
+          "kind": "url",
+          "text": "Acompanhar",
+          "url": "https://exemplo.com/pedidos/{{1}}",
+          "example": "1234"
+        }
+      ]
+    },
     "status": "approved",
     "rejection_reason": null,
     "failure_code": null,
