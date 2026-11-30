@@ -98,7 +98,7 @@ A partir da 0.3.0, o SDK conhece 17 tipos de evento:
 | Canais | `channel.status_changed` |
 | Templates | `template.submitted`, `template.pending`, `template.approved`, `template.rejected`, `template.paused`, `template.disabled`, `template.failed`, `template.category_changed`, `template.updated`, `template.deleted` |
 
-Veja o conteúdo de `data` de cada tipo em [Tipos de evento](/webhooks/event-types).
+Veja o conteúdo de `data` de cada tipo em [Tipos de evento](/webhooks/event-types). `data` é o JSON da própria API, em *snake_case*: um evento `message.*` de um envio de template traz `content.header_parameter` e `content.button_parameters`, e um evento `template.*` traz os exemplos em `variables[].example`.
 
 Um tipo introduzido depois da sua versão instalada ainda é interpretado: chega como um evento genérico, com `type` do tipo `string` e `data` como `unknown`, e é seguro ignorá-lo.
 
