@@ -3,7 +3,7 @@ title: "SDK para Node.js"
 description: "O cliente oficial da Routa para TypeScript e JavaScript: instalação, primeiro envio, requisitos e o que ainda não é suportado."
 ---
 
-O `@routa-chat/sdk` é o SDK oficial da Routa para Node.js. Ele oferece um cliente tipado para enviar mensagens de WhatsApp, submeter templates e receber eventos de entrega, com retentativas, idempotência e verificação de webhooks incluídas. A versão atual é a **0.5.0**. Se você vem de uma versão anterior, veja [Atualizar o SDK](/sdk/upgrading).
+O `@routa-chat/sdk` é o SDK oficial da Routa para Node.js. Ele oferece um cliente tipado para enviar mensagens de WhatsApp, criar templates e receber eventos de entrega, com retentativas, idempotência e verificação de webhooks incluídas. A versão atual é a **0.5.0**. Se você vem de uma versão anterior, veja [Atualizar o SDK](/sdk/upgrading).
 
 <CardGroup cols={3}>
   <Card title="Tipos estritos" icon="shield-check">
@@ -111,7 +111,7 @@ A [API de parceiros](/partners/overview) tem um cliente separado, `RoutaPartner`
 Conheça estas lacunas antes de construir sobre o SDK:
 
 - **Enviar mídia, localização ou reações.** `messages.send()` aceita apenas `text` e `template`. Um [arquivo enviado com `media.upload()`](/sdk/media) pode ser o cabeçalho de mídia de um template, mas não uma mensagem de mídia. Mensagens recebidas e históricas desses tipos podem ser lidas, mas não enviadas.
-- **Editar, excluir ou sincronizar templates.** O SDK submete, consulta e lista templates. Alterar ou remover um template só é possível no painel: a API não oferece essas operações a uma chave de API.
+- **Editar, excluir ou sincronizar templates.** O SDK cria, consulta e lista templates. Alterar ou remover um template só é possível no painel: a API não oferece essas operações a uma chave de API.
 - **Canais.** Não existe o namespace `routa.channels`. Conecte e gerencie canais no painel e passe o id do canal para `send()`. Quem usa a [API de parceiros](/sdk/partner) lista e exclui canais desativados com `partner.channels`.
 
 ## Contribuir
