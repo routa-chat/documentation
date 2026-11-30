@@ -11,7 +11,7 @@ description: "Envie um arquivo para a Routa com media.upload(), por bytes ou por
 | `retrieve(id)` | [`GET /v1/media/{id}`](/api-reference/endpoint/media/retrieve) | `media:read` |
 
 <Info>
-  `media.upload()` existe a partir da versão 0.3.0. O arquivo de um **cabeçalho de template** não passa por aqui: use [`templates.uploadMedia()`](/sdk/templates#cabeçalho-de-imagem-vídeo-ou-documento).
+  `media.upload()` existe a partir da versão 0.3.0. A **amostra** de um cabeçalho de template, usada para criar o template, não passa por aqui: use [`templates.uploadMedia()`](/sdk/templates#cabeçalho-de-imagem-vídeo-ou-documento). O arquivo que cada envio do template leva, sim.
 </Info>
 
 ## `upload`
@@ -52,7 +52,7 @@ A Routa baixa uma URL pública `http` ou `https` e guarda o arquivo. O SDK a env
 
 O envio é síncrono: ao terminar, a `Media` já tem `status: 'ready'` e uma `url` assinada, válida por 15 minutos. `retrieve()` emite uma URL nova.
 
-Guarde o `id`. Hoje nada no SDK o consome: `messages.send()` ainda não aceita mídia. Veja [o que o SDK ainda não suporta](/sdk/overview#ainda-não-suportado).
+Guarde o `id`. A partir da 0.5.0, `messages.send()` o aceita como o [cabeçalho de mídia de um template](/sdk/messages#enviar-um-template), em `headerParameter.mediaId`. Nenhum método envia uma mensagem de mídia ainda: veja [o que o SDK ainda não suporta](/sdk/overview#ainda-não-suportado).
 
 ## `retrieve`
 
