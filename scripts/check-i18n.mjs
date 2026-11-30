@@ -125,7 +125,8 @@ for (const page of englishPages) {
   for (const key of Object.keys(a)) {
     if (a[key] !== b[key]) report(`${page}.mdx`, `${key} differ from ${original}.mdx\n    pt: ${a[key]}\n    en: ${b[key]}`)
   }
-  const accented = pages.get(page).source.split('\n').findIndex((line) => PORTUGUESE.test(line))
+  // A single character in inline code, such as `é` in a percent-encoding example, is not prose.
+  const accented = pages.get(page).source.split('\n').findIndex((line) => PORTUGUESE.test(line.replace(/`.`/g, '')))
   if (accented !== -1) report(`${page}.mdx:${accented + 1}`, 'English page with Portuguese text')
 }
 
