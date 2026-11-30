@@ -7,7 +7,7 @@ A API usa códigos de status HTTP convencionais. Respostas `2xx` indicam sucesso
 
 ## Formato do erro
 
-Todo erro de negócio tem a mesma estrutura, no estilo de APIs de pagamento que você provavelmente já conhece:
+Os erros da API têm a mesma estrutura, no estilo de APIs de pagamento que você provavelmente já conhece:
 
 ```json
 {
@@ -26,9 +26,9 @@ Todo erro de negócio tem a mesma estrutura, no estilo de APIs de pagamento que 
 | `type` | A categoria do erro. Veja a tabela abaixo. |
 | `code` | Identificador **estável** e legível por máquina. Use-o na sua lógica. |
 | `message` | Texto para humanos, em inglês. Pode mudar: **não** faça parse dele. |
-| `param` | O campo da requisição com problema, quando se aplica. Hoje só os erros de template o preenchem. Veja [Erros de templates](/errors/error-codes#templates). |
+| `param` | O campo da requisição com problema, quando a API consegue apontá-lo: em `request_invalid` e em erros de template. Usa os nomes da requisição, com posições a partir de 0. Veja [Erros de templates](/errors/error-codes#templates). |
 | `doc_url` | Reservado para um link à documentação do código. Hoje nenhum erro o traz: ignore-o se aparecer. |
-| `details` | Objeto opcional com valores numéricos ou textuais acionáveis (veja abaixo). |
+| `details` | Objeto opcional com valores numéricos ou textuais acionáveis, como `reason` (veja abaixo). |
 | `request_id` | Identificador da requisição (`req_...`). Informe-o ao falar com o suporte. |
 
 <Info>
@@ -48,6 +48,9 @@ Alguns erros trazem `details` com valores que você pode usar programaticamente:
 | `project_limit_exceeded`, `channel_limit_exceeded` | `limit`. |
 | `project_not_deletable` | `reason`: `has_enabled_channel` ou `last_project`. |
 | `insufficient_permission` | `permission` (a capacidade exigida). |
+| `template_name_invalid` | `max_length`. |
+| `too_many_webhook_endpoints` | `max`. |
+| `content_rejected`, `invalid_recipient`, `template_variables_invalid`, `template_components_invalid`, `template_media_invalid`, `invalid_webhook_url`, `usage_range_invalid`, `invalid_project_name`, `invalid_api_key_name`, `invalid_external_ref` | `reason`, quando a causa tem um nome, e os valores citados na mensagem. Veja [Motivos de cada código](/errors/error-codes#motivos-de-cada-código). |
 
 ## Tipos de erro
 
@@ -73,6 +76,7 @@ Alguns erros trazem `details` com valores que você pode usar programaticamente:
 | `200` | Leitura ou ação concluída. |
 | `201` | Recurso criado (webhooks, templates, mídia). |
 | `202` | `POST /v1/messages`: aceito, o envio é assíncrono. |
+| `400` | O corpo não é um JSON válido. A resposta não usa o formato de erro. |
 | `401` | Chave de API ausente ou inválida. |
 | `402` | Franquia ou limite do plano esgotado. |
 | `403` | Escopo insuficiente. |
@@ -80,25 +84,29 @@ Alguns erros trazem `details` com valores que você pode usar programaticamente:
 | `409` | Conflito de idempotência ou de estado. |
 | `411` | `Content-Length` obrigatório em uploads que não usam chunked. |
 | `413` | Corpo maior que o limite da rota. |
-| `422` | Requisição bem formada, mas semanticamente inválida. |
+| `422` | Requisição fora do formato documentado, ou semanticamente inválida. |
 | `429` | Limite de taxa. |
 | `503` | A Routa não consegue processar agora. Tente de novo. |
 
-## Erros de validação de schema
+## Requisição fora do formato
 
-Quando o corpo ou os parâmetros não respeitam o schema da rota (por exemplo, falta um campo obrigatório), a API responde `422` com um objeto de validação, e não com o envelope `error`:
+Quando o corpo, a query ou o caminho não têm o formato documentado, por exemplo porque falta um campo obrigatório ou um campo tem o tipo errado, a API responde `422 request_invalid`:
 
 ```json
 {
-  "type": "validation",
-  "on": "body",
-  "property": "/channel",
-  "message": "Expected string",
-  "summary": "Expected property 'channel' to be string but found: undefined"
+  "error": {
+    "type": "invalid_request_error",
+    "code": "request_invalid",
+    "message": "\"channel\" is missing or does not have the documented format.",
+    "param": "channel",
+    "request_id": "req_01J8..."
+  }
 }
 ```
 
-Trate todo `422` assim: se existir `error.code`, use-o. Caso contrário, é um erro de validação do schema, e `property` aponta o campo.
+`param` nomeia o campo, como `template.button_parameters.0.index`. Ele não vem quando a API não consegue apontar um campo, e nunca repete uma chave que você criou, como uma de `metadata`. A resposta não devolve o valor que você enviou.
+
+Um corpo que não é um JSON válido recebe `400` em texto puro (`Bad Request`), sem o objeto `error`.
 
 ## Como tratar cada erro
 
