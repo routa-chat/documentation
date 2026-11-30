@@ -1241,19 +1241,23 @@
                   "type": "object",
                   "properties": {
                     "id": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Identificador do endpoint."
                     },
                     "url": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "URL que recebe os eventos."
                     },
                     "subscribed_types": {
                       "type": "array",
                       "items": {
                         "type": "string"
-                      }
+                      },
+                      "description": "Tipos de evento assinados, incluindo curingas como `message.*`."
                     },
                     "api_version": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "Versão da API fixada na criação do endpoint."
                     },
                     "status": {
                       "type": "string",
@@ -1261,27 +1265,33 @@
                         "enabled",
                         "disabled_by_user",
                         "disabled_by_system"
-                      ]
+                      ],
+                      "description": "Estado do endpoint: `enabled`, `disabled_by_user` ou `disabled_by_system`."
                     },
                     "consecutive_failures": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "Falhas consecutivas de entrega. Zera a cada sucesso."
                     },
                     "last_success_at": {
                       "format": "date-time",
                       "type": "string",
-                      "nullable": true
+                      "nullable": true,
+                      "description": "Último sucesso de entrega, ou `null`."
                     },
                     "last_failure_at": {
                       "format": "date-time",
                       "type": "string",
-                      "nullable": true
+                      "nullable": true,
+                      "description": "Última falha de entrega, ou `null`."
                     },
                     "created_at": {
                       "format": "date-time",
-                      "type": "string"
+                      "type": "string",
+                      "description": "Quando o endpoint foi criado."
                     },
                     "replayed_count": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "Quantidade de entregas esgotadas reenviadas na reativação."
                     }
                   },
                   "required": [
@@ -1739,7 +1749,8 @@
                                 "type": "string",
                                 "enum": [
                                   "text"
-                                ]
+                                ],
+                                "description": "Use `text` para um cabeçalho de texto."
                               },
                               "text": {
                                 "description": "Texto do cabeçalho, com até 60 caracteres e no máximo uma variável `{{1}}`.",
@@ -1762,7 +1773,8 @@
                                 "type": "string",
                                 "enum": [
                                   "media"
-                                ]
+                                ],
+                                "description": "Use `media` para um cabeçalho de mídia."
                               },
                               "media_id": {
                                 "description": "Id (`tmedia_...`) do arquivo enviado antes por `POST /v1/templates/media`.",
@@ -1806,7 +1818,8 @@
                                   "type": "string",
                                   "enum": [
                                     "quick_reply"
-                                  ]
+                                  ],
+                                  "description": "Use `quick_reply` para um botão de resposta rápida."
                                 },
                                 "text": {
                                   "description": "Texto do botão, com até 25 caracteres.",
@@ -1830,7 +1843,8 @@
                                   "type": "string",
                                   "enum": [
                                     "phone_number"
-                                  ]
+                                  ],
+                                  "description": "Use `phone_number` para um botão que disca um número."
                                 },
                                 "text": {
                                   "description": "Texto do botão, com até 25 caracteres.",
@@ -1858,7 +1872,8 @@
                                   "type": "string",
                                   "enum": [
                                     "url"
-                                  ]
+                                  ],
+                                  "description": "Use `url` para um botão que abre um endereço."
                                 },
                                 "text": {
                                   "description": "Texto do botão, com até 25 caracteres.",
@@ -4061,10 +4076,12 @@
                     "type": "string",
                     "enum": [
                       "text"
-                    ]
+                    ],
+                    "description": "Sempre `text` em uma mensagem de texto."
                   },
                   "body": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Corpo do texto."
                   }
                 }
               },
@@ -4079,13 +4096,16 @@
                     "type": "string",
                     "enum": [
                       "image"
-                    ]
+                    ],
+                    "description": "Sempre `image` em uma imagem."
                   },
                   "media_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Id (`med_...`) do arquivo guardado pela Routa. Consulte `GET /v1/media/{id}` para obter uma URL assinada."
                   },
                   "caption": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Legenda. Ausente quando não há."
                   }
                 }
               },
@@ -4100,16 +4120,20 @@
                     "type": "string",
                     "enum": [
                       "document"
-                    ]
+                    ],
+                    "description": "Sempre `document` em um documento."
                   },
                   "media_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Id (`med_...`) do arquivo guardado pela Routa. Consulte `GET /v1/media/{id}` para obter uma URL assinada."
                   },
                   "filename": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Nome do arquivo. Ausente quando não há."
                   },
                   "caption": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Legenda. Ausente quando não há."
                   }
                 }
               },
@@ -4124,10 +4148,12 @@
                     "type": "string",
                     "enum": [
                       "audio"
-                    ]
+                    ],
+                    "description": "Sempre `audio` em um áudio."
                   },
                   "media_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Id (`med_...`) do arquivo guardado pela Routa. Consulte `GET /v1/media/{id}` para obter uma URL assinada."
                   }
                 }
               },
@@ -4142,13 +4168,16 @@
                     "type": "string",
                     "enum": [
                       "video"
-                    ]
+                    ],
+                    "description": "Sempre `video` em um vídeo."
                   },
                   "media_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Id (`med_...`) do arquivo guardado pela Routa. Consulte `GET /v1/media/{id}` para obter uma URL assinada."
                   },
                   "caption": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Legenda. Ausente quando não há."
                   }
                 }
               },
@@ -4163,10 +4192,12 @@
                     "type": "string",
                     "enum": [
                       "sticker"
-                    ]
+                    ],
+                    "description": "Sempre `sticker` em uma figurinha."
                   },
                   "media_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Id (`med_...`) do arquivo guardado pela Routa. Consulte `GET /v1/media/{id}` para obter uma URL assinada."
                   }
                 }
               },
@@ -4182,19 +4213,24 @@
                     "type": "string",
                     "enum": [
                       "location"
-                    ]
+                    ],
+                    "description": "Sempre `location` em uma localização."
                   },
                   "latitude": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Latitude do local."
                   },
                   "longitude": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Longitude do local."
                   },
                   "name": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Nome do local. Ausente quando não há."
                   },
                   "address": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Endereço do local. Ausente quando não há."
                   }
                 }
               },
@@ -4210,13 +4246,16 @@
                     "type": "string",
                     "enum": [
                       "reaction"
-                    ]
+                    ],
+                    "description": "Sempre `reaction` em uma reação."
                   },
                   "target_message_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Id (`msg_...`) da mensagem que recebeu a reação."
                   },
                   "emoji": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "O emoji da reação. Uma string vazia indica que uma reação anterior foi removida."
                   }
                 }
               },
@@ -4232,16 +4271,19 @@
                     "type": "string",
                     "enum": [
                       "template"
-                    ]
+                    ],
+                    "description": "Sempre `template` em um envio de template."
                   },
                   "template_id": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Id (`tmpl_...`) do template enviado."
                   },
                   "body_parameters": {
                     "type": "array",
                     "items": {
                       "type": "string"
-                    }
+                    },
+                    "description": "Os valores das variáveis `{{n}}` do corpo, na ordem."
                   },
                   "header_parameter": {
                     "oneOf": [
@@ -4252,7 +4294,8 @@
                         ],
                         "properties": {
                           "text": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "O valor da variável do cabeçalho de texto."
                           }
                         }
                       },
@@ -4263,10 +4306,12 @@
                         ],
                         "properties": {
                           "media_id": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Id (`med_...`) do arquivo enviado no cabeçalho de mídia."
                           },
                           "filename": {
-                            "type": "string"
+                            "type": "string",
+                            "description": "Nome do arquivo de um cabeçalho de documento. Ausente quando não foi informado."
                           }
                         }
                       }
@@ -4283,10 +4328,12 @@
                       ],
                       "properties": {
                         "index": {
-                          "type": "integer"
+                          "type": "integer",
+                          "description": "A posição do botão em `components.buttons`, a partir de 0."
                         },
                         "text": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "O valor que substituiu `{{1}}` na URL do botão."
                         }
                       }
                     },
@@ -4304,7 +4351,8 @@
                     "type": "string",
                     "enum": [
                       "unsupported"
-                    ]
+                    ],
+                    "description": "Sempre `unsupported`: um conteúdo recebido que a Routa ainda não representa."
                   }
                 }
               }
@@ -4610,10 +4658,12 @@
                         "type": "string",
                         "enum": [
                           "text"
-                        ]
+                        ],
+                        "description": "Sempre `text` em um cabeçalho de texto."
                       },
                       "text": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Texto do cabeçalho."
                       },
                       "example": {
                         "type": "string",
@@ -4633,7 +4683,8 @@
                         "type": "string",
                         "enum": [
                           "media"
-                        ]
+                        ],
+                        "description": "Sempre `media` em um cabeçalho de mídia."
                       },
                       "format": {
                         "type": "string",
@@ -4641,14 +4692,17 @@
                           "image",
                           "video",
                           "document"
-                        ]
+                        ],
+                        "description": "Formato da mídia: `image`, `video` ou `document`."
                       },
                       "media_id": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Id (`tmedia_...`) do arquivo de amostra do cabeçalho."
                       }
                     }
                   }
-                ]
+                ],
+                "description": "Cabeçalho do template: texto (`kind: text`) ou mídia (`kind: media`). Ausente quando o template não tem cabeçalho."
               },
               "footer": {
                 "type": "object",
@@ -4657,9 +4711,11 @@
                 ],
                 "properties": {
                   "text": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "Texto do rodapé."
                   }
-                }
+                },
+                "description": "Rodapé do template. Ausente quando o template não tem um."
               },
               "buttons": {
                 "type": "array",
@@ -4676,10 +4732,12 @@
                           "type": "string",
                           "enum": [
                             "quick_reply"
-                          ]
+                          ],
+                          "description": "Sempre `quick_reply`: um botão de resposta rápida."
                         },
                         "text": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Texto do botão."
                         }
                       }
                     },
@@ -4695,13 +4753,16 @@
                           "type": "string",
                           "enum": [
                             "phone_number"
-                          ]
+                          ],
+                          "description": "Sempre `phone_number`: um botão que disca um número."
                         },
                         "text": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Texto do botão."
                         },
                         "phone_number": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "O número que o botão disca."
                         }
                       }
                     },
@@ -4717,13 +4778,16 @@
                           "type": "string",
                           "enum": [
                             "url"
-                          ]
+                          ],
+                          "description": "Sempre `url`: um botão que abre um endereço."
                         },
                         "text": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Texto do botão."
                         },
                         "url": {
-                          "type": "string"
+                          "type": "string",
+                          "description": "Endereço que o botão abre. Pode ter a variável `{{1}}`, no fim."
                         },
                         "example": {
                           "type": "string",
@@ -4732,7 +4796,8 @@
                       }
                     }
                   ]
-                }
+                },
+                "description": "Botões do template, na ordem. Ausente quando o template não tem botões."
               }
             },
             "description": "Cabeçalho, rodapé e botões do template. O campo é omitido, não vazio, em um template só com corpo."
