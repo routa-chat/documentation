@@ -89,8 +89,8 @@ Coleções vêm dentro de um envelope com metadados de paginação:
 {
   "error": {
     "type": "invalid_request_error",
-    "code": "channel_inactive",
-    "message": "Channel chan_01J8... is not active and cannot send messages.",
+    "code": "request_invalid",
+    "message": "\"channel\" is missing or does not have the documented format.",
     "param": "channel",
     "request_id": "req_01J8..."
   }
@@ -168,12 +168,13 @@ Veja [Limites de taxa](/reliability/rate-limits).
 | `201` | Recurso criado. |
 | `202` | `POST /v1/messages`: aceito, o envio é assíncrono. Em `DELETE /v1/partner/projects/{projectId}`, a exclusão está parcial: repita a chamada. |
 | `204` | Sem conteúdo. A operação foi concluída. |
+| `400` | O corpo não é um JSON válido. A resposta não usa o formato de erro. |
 | `401` | Chave de API ausente ou inválida. Nas rotas de parceiro, chave de parceiro ausente ou inválida. |
 | `402` | Franquia ou limite do plano esgotado. |
 | `403` | A chave não tem o escopo necessário. |
 | `404` | Recurso inexistente ou de outro projeto. |
 | `409` | Conflito de idempotência ou de estado. |
-| `422` | Requisição inválida. |
+| `422` | Requisição fora do formato (`request_invalid`) ou inválida. |
 | `429` | Limite de taxa excedido. |
 | `503` | A Routa não consegue processar agora. Tente de novo. |
 
