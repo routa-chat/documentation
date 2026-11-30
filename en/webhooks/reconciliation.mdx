@@ -30,6 +30,7 @@ curl "https://api.routa.chat/v1/events?after=evt_01J8ZK9M3Q7X...&limit=100" \
 let cursor = await loadLastProcessedEventId()
 
 for await (const event of routa.events.list({ after: cursor, limit: 100 })) {
+  if (!('id' in event)) continue // a type this SDK version does not know comes without an id
   await processEvent(event) // idempotent, deduplicating by event.id
   cursor = event.id
   await saveLastProcessedEventId(cursor)
