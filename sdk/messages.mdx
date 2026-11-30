@@ -25,23 +25,81 @@ console.log(message.id, message.status) // "msg_...", "accepted"
 | `channel` | Id do canal (`chan_...`). |
 | `to` | Destinatário em E.164. O `+` inicial é opcional. |
 | `text` | Corpo da mensagem. Mutuamente exclusivo com `template`. |
-| `template` | `{ id, bodyParameters? }`. Mutuamente exclusivo com `text`. |
+| `template` | `{ id, bodyParameters?, headerParameter?, buttonParameters? }`. Mutuamente exclusivo com `text`. |
 | `metadata` | Até 20 pares chave-valor de texto. |
 | `idempotencyKey` | Reutilizada em toda retentativa. Por padrão o SDK gera uma. |
 
-Enviar um template:
+<Warning>
+  `accepted` não significa entregue. Acompanhe a entrega por [webhooks](/sdk/webhooks). Veja [Acompanhar a entrega](/guides/track-delivery).
+</Warning>
+
+### Enviar um template
 
 ```ts
 await routa.messages.send({
   channel: 'chan_...',
   to: '+5581999999999',
-  template: { id: 'tmpl_...', bodyParameters: ['Ana', '#1234'] },
+  template: { id: 'tmpl_...', bodyParameters: ['Ana', '1234'] },
 })
 ```
 
-<Warning>
-  `accepted` não significa entregue. Acompanhe a entrega por [webhooks](/sdk/webhooks). Veja [Acompanhar a entrega](/guides/track-delivery).
-</Warning>
+Um envio leva exatamente o que o template pede. `headerParameter` e `buttonParameters` existem a partir da versão 0.5.0.
+
+| O template tem | Passe em `template` |
+| --- | --- |
+| Variáveis no corpo | `bodyParameters`: um valor por variável, o primeiro para `{{1}}`. |
+| Cabeçalho de texto com `{{1}}` | `headerParameter: { text }`. |
+| Cabeçalho de mídia | `headerParameter: { mediaId }` e, só em um documento, `filename`, se quiser. |
+| Botões de URL com `{{1}}` | `buttonParameters`: um `{ index, text }` para cada um desses botões. |
+
+```ts
+// Cabeçalho: 'Pedido {{1}}'. Corpo: 'Olá {{1}}, a fatura {{2}} chegou.'
+// Botões: o 0 é uma resposta rápida, o 1 abre 'https://exemplo.com/faturas/{{1}}'.
+await routa.messages.send({
+  channel: 'chan_...',
+  to: '+5581999999999',
+  template: {
+    id: 'tmpl_...',
+    bodyParameters: ['Ana', '1234'],
+    headerParameter: { text: 'A-10' },
+    buttonParameters: [{ index: 1, text: encodeURIComponent('fatura março') }],
+  },
+})
+```
+
+`index` é a posição do botão em `template.components.buttons`, a partir de 0, e **todos** os botões contam. `text` é o valor que entra no lugar de `{{1}}` na URL. A API o acrescenta como está, e o SDK não o codifica: aplique o *percent-encoding* você, uma única vez.
+
+Para um cabeçalho de mídia, envie o arquivo com [`media.upload()`](/sdk/media) e passe o `id`:
+
+```ts
+import { readFile } from 'node:fs/promises'
+
+const file = await routa.media.upload({
+  file: await readFile('./fatura.pdf'),
+  contentType: 'application/pdf',
+})
+
+await routa.messages.send({
+  channel: 'chan_...',
+  to: '+5581999999999',
+  template: {
+    id: 'tmpl_...',
+    headerParameter: { mediaId: file.id, filename: 'fatura.pdf' },
+  },
+})
+```
+
+`mediaId` é um `MediaId`. A amostra usada para criar o template, um `TemplateMediaId` de `templates.uploadMedia()`, não compila aqui.
+
+O SDK confere só o formato dos tipos. A API recusa o envio com um `RoutaInvalidRequestError`:
+
+| Status | `code` | Quando |
+| --- | --- | --- |
+| `422` | `content_rejected` | Um parâmetro falta, sobra, está mal combinado ou vazio, ou tem um [valor que o WhatsApp recusa](/guides/send-template-message#valores-recusados). Não traz `param`. |
+| `404` | `media_not_found` | O arquivo do cabeçalho não é deste projeto. |
+| `422` | `media_not_ready` | O arquivo não está disponível. |
+| `422` | `media_content_type_rejected` | O tipo do arquivo não combina com o formato do cabeçalho. |
+| `422` | `request_invalid` | Um campo falta ou tem o tipo errado. `param` o nomeia, como `template.button_parameters.0.index`. |
 
 ## `retrieve`
 
@@ -129,7 +187,7 @@ for await (const message of routa.messages.list({ direction: 'outbound' })) {
 
 ### Mensagens que falharam
 
-`failureCode` é o motivo da falha de uma mensagem com `status: 'failed'`, e `null` nos demais casos. O conjunto de códigos é fechado e da Routa, mas a API o publica como `string`, então o SDK não o estreita para uma união. Compare com os códigos que você trata e considere qualquer outro valor como "falhou, motivo desconhecido".
+`failureCode` é o motivo da falha de uma mensagem com `status: 'failed'`, e `null` nos demais casos. O conjunto de códigos é fechado e da Routa, mas a API o publica como `string`, então o SDK não o estreita para uma união. Compare com os códigos que você trata e considere qualquer outro valor como "falhou, motivo desconhecido". Entre eles, `media_unavailable` significa que um arquivo da mensagem deixou de estar disponível antes do envio, e `provider_payment_issue`, que o WhatsApp recusou o envio pela forma de pagamento da conta. Veja [Motivos de falha](/concepts/messages#motivos-de-falha).
 
 ```ts
 const message = await routa.messages.retrieve(messageId)
@@ -158,5 +216,7 @@ for await (const message of routa.messages.list({ limit: 50 })) {
 <Note>
   Na versão 0.1.0, `messages.retrieve()` e `messages.list()` lançam `TypeError` ao encontrar uma mensagem com o conteúdo removido, e uma só dessas mensagens derruba a listagem inteira. Atualize para a versão atual. Veja [Atualizar para a 0.3.0](/sdk/upgrading).
 </Note>
+
+Desde a 0.5.0, o conteúdo de um template traz `header_parameter` e `button_parameters`, em *snake_case* como o resto de `content`. As chaves ficam ausentes quando o template não pede nada ali.
 
 `MessageContent` cobre também tipos que só chegam em mensagens recebidas ou no histórico (mídia, localização, reação) e `unsupported`, para que ler uma mensagem não lance erro só porque o tipo de conteúdo ainda não é enviável. Isso é independente do `null` descrito acima, que indica conteúdo removido, não um tipo desconhecido.
