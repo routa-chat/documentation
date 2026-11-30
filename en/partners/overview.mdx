@@ -1,0 +1,62 @@
+---
+title: "Partner API"
+description: "Overview of the Partner API: how a platform creates one project per customer, connects each customer's number and receives everyone's events."
+---
+
+The **Partner API** is for platforms that resell WhatsApp to their own customers. Instead of asking each customer to create a Routa account, you create one project per customer, issue the API key of that project and send the customer to a Routa page to connect their number.
+
+<Warning>
+  The Partner API is **experimental in the SDK** (`@routa-chat/sdk/partner`) and is only available on plans that include it. Routa grants this access: you cannot turn it on yourself. Without it, every call responds `404 partner_api_not_available`.
+</Warning>
+
+## How the pieces fit together
+
+| Piece | What it is |
+| --- | --- |
+| **Partner** | Your organization on Routa, with a partner profile. |
+| **Customer project** | One project per customer. You identify it by your own ID, the `external_ref`. |
+| **Project API key** | One key per project. This key, not the partner key, is what the customer's traffic uses. |
+| **Partner key** | The `rt_partner_…` credential that creates projects and issues keys. See [Partner keys](/en/partners/partner-keys). |
+| **Signed link** | The address the customer opens to connect their number. See [Signed link](/en/partners/signed-link). |
+| **Organization webhook** | A single webhook endpoint that receives the events of every project. See [Organization webhook](/en/partners/webhook). |
+
+The partner key **never sends messages**. On any data route (`/v1/messages`, `/v1/events`, `/v1/webhook_endpoints` and the others), it responds `401 api_key_invalid`. After onboarding, the customer's traffic uses the API key of their project, with the `Routa` SDK or the data API.
+
+## What you do once, in the dashboard
+
+You take these steps in the dashboard, under **Settings**, on the **Partner** tab. The API does not do them for you. That is on purpose: a leaked key cannot replace itself.
+
+1. Create the partner profile. You get your ID (`ptn_…`) and the **signing secret**, which is shown only once.
+2. Register the **redirect origins** your links can send the customer back to.
+3. Issue a **partner key** (`rt_partner_…`), which is also shown only once.
+
+Keep the partner key and the signing secret on your server, in a secrets vault. Never put them in a web page, a mobile app or a public repository.
+
+## The life cycle of a customer
+
+```text
+1. Create the customer project     POST /v1/partner/projects
+2. Issue the project API key       POST /v1/partner/projects/{id}/api_keys
+3. Sign the link and open it       the customer connects the number on WhatsApp
+4. Confirm                         GET /v1/partner/projects/{id}
+5. Send with the project key       POST /v1/messages
+6. (Optional) Delete the project   DELETE /v1/partner/projects/{id}
+```
+
+The step by step, with examples, is in [Onboard a customer](/en/partners/onboarding).
+
+## Limits
+
+- **Request rate.** All `/v1/partner/*` routes share one limit per organization: 10 requests per second, with a burst of up to 30. Above it, the API responds `429` with the `Retry-After` header. This limit cannot be changed.
+- **Projects.** The plan limits the number of projects in the organization. Above the limit, creating a project responds `402 project_limit_exceeded`. An abandoned onboarding and a customer who left still count. Delete the project to free the slot.
+
+## API reference
+
+| Resource | Endpoints |
+| --- | --- |
+| Projects | [Create](/en/api-reference/endpoint/partner/create-project), [list](/en/api-reference/endpoint/partner/list-projects), [retrieve](/en/api-reference/endpoint/partner/retrieve-project), [rename](/en/api-reference/endpoint/partner/update-project), [delete](/en/api-reference/endpoint/partner/delete-project) |
+| Project API keys | [Issue](/en/api-reference/endpoint/partner/create-project-api-key), [rotate](/en/api-reference/endpoint/partner/rotate-project-api-key), [revoke](/en/api-reference/endpoint/partner/revoke-project-api-key) |
+| Channels | [List](/en/api-reference/endpoint/partner/list-channels), [delete a disabled channel](/en/api-reference/endpoint/partner/delete-channel) |
+| Organization webhook | [Retrieve](/en/api-reference/endpoint/partner/retrieve-webhook), [set](/en/api-reference/endpoint/partner/set-webhook), [rotate the secret](/en/api-reference/endpoint/partner/rotate-webhook-secret) |
+
+To use the Partner API through the Node.js SDK, see [Partners in the SDK](/en/sdk/partner).
