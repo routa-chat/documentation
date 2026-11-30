@@ -21,7 +21,7 @@ Todo erro que a API devolve como resposta HTTP é lançado como `RoutaApiError` 
 | --- | --- | --- |
 | `401` | `RoutaAuthenticationError` | n/d |
 | `402` | `RoutaBillingError` | `limit`, `used` e `resetsAt`, cada um só nos códigos que o definem |
-| `403`, `404`, `422` | `RoutaInvalidRequestError` | `param`: o campo da requisição com problema, quando conhecido |
+| `403`, `404`, `422` | `RoutaInvalidRequestError` | `param`: o campo da requisição com problema, com os nomes da API, quando conhecido |
 | `409` | `RoutaConflictError` | `reason`: o que impede a operação, quando a API enviou |
 | `429` | `RoutaRateLimitError` | `retryAfter`: segundos a esperar, quando o servidor enviou |
 | Qualquer outro (`413`, `5xx`…) | `RoutaApiError` | n/d |
@@ -98,6 +98,36 @@ try {
   Não programe retentativas automáticas para um `402`: esperar não aumenta a franquia. O SDK também não o retenta. Veja [Planos e franquia](/billing/plans-and-quota).
 </Warning>
 
+## Requisição fora do formato e motivos
+
+Um `422` com o código `request_invalid` significa que a requisição não tem o formato documentado: um campo falta ou tem o tipo errado, o que pode acontecer com valores que chegam ao SDK sem tipo. `param` é o campo, com os nomes da API (`template.button_parameters.0.index`), e vem `undefined` quando nenhum pode ser apontado.
+
+`details` traz o que um programa pode usar, com chaves que dependem do `code`. Em vários erros, `details.reason` separa as causas de um mesmo código. Confira o tipo do valor antes de usar:
+
+```ts
+import { RoutaInvalidRequestError } from '@routa-chat/sdk'
+
+try {
+  await routa.templates.submit({
+    channel: 'chan_...',
+    name: 'pedido_enviado',
+    language: 'pt_BR',
+    category: 'utility',
+    bodyText: 'Seu pedido {{1}} foi enviado.',
+    variableExamples: [],
+  })
+} catch (error) {
+  if (error instanceof RoutaInvalidRequestError && error.code === 'template_variables_invalid') {
+    // "variable_examples", "body_examples_count_mismatch", 1
+    console.error(error.param, error.details?.['reason'], error.details?.['expected'])
+  } else {
+    throw error
+  }
+}
+```
+
+Veja os valores em [Motivos de cada código](/errors/error-codes#motivos-de-cada-código).
+
 ## Erros de cobrança
 
 Um `402` chega como `RoutaBillingError`. Use o `code` para distinguir os casos. Os números só existem nos códigos que os definem, e são `undefined` nos demais.
@@ -157,10 +187,6 @@ try {
 
 <Info>
   Um `413` (corpo grande demais em um envio de [mídia](/sdk/media)) chega como um `RoutaApiError` base, com `statusCode` `413`, e não é retentado.
-</Info>
-
-<Info>
-  Uma falha de validação de schema (por exemplo, um campo obrigatório ausente) chega como `RoutaInvalidRequestError` com o código `unknown_error`, porque a resposta não vem no formato de erro da Routa. Veja [Erros de validação de schema](/errors/overview).
 </Info>
 
 ## Falhas de entrega
