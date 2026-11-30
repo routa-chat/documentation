@@ -47,11 +47,20 @@ const slugify = (title) => {
   return decodeURIComponent(slug).replace(/[?,;:!'"()[\]{}]/g, '')
 }
 
+// Mintlify turns straight quotes and three dots into typographic ones before it builds the anchor. Code is left alone.
+const typographic = (text) =>
+  text
+    .replace(/(?<=[\p{L}\d])'(?=\p{L})/gu, '’')
+    .replace(/"([^"]*)"/g, '“$1”')
+    .replace(/'([^']*)'/g, '‘$1’')
+    .replace(/\.\.\./g, '…')
+
 const plainText = (markdown) =>
   markdown
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/`([^`]*)`/g, '$1')
-    .replace(/\*+/g, '')
+    .split('`')
+    .map((part, i) => (i % 2 ? part : typographic(part).replace(/\*+/g, '')))
+    .join('')
 
 const parsePage = (file) => {
   const source = readFileSync(join(root, file), 'utf8')
