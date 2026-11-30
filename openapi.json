@@ -26,7 +26,7 @@
     },
     {
       "name": "Templates",
-      "description": "Submeta e consulte templates de WhatsApp."
+      "description": "Crie e consulte templates de WhatsApp."
     },
     {
       "name": "Mídia",
@@ -1666,7 +1666,7 @@
         "tags": [
           "Templates"
         ],
-        "summary": "Submeter template",
+        "summary": "Criar template",
         "description": "Cria um template e o envia ao WhatsApp para aprovação. A aprovação é decidida pelo provedor, no tempo dele. Acompanhe pelos eventos `template.*` ou consultando o template.\n\nSomente templates `approved` podem ser usados em `POST /v1/messages`. Veja [Templates](/concepts/templates).\n\n**Toda variável precisa de um exemplo**, que o WhatsApp lê ao analisar o template: `variable_examples` para o corpo, `components.header.example` para a variável do cabeçalho de texto e `components.buttons[].example` para cada botão de URL com variável (só o valor que entra no lugar de `{{1}}`). Nenhum destinatário recebe os exemplos, mas eles são guardados, devolvidos pela API e enviados em eventos e webhooks: **não use dado pessoal nem token real**.\n\nA Routa recusa **na hora**, com `422`, o que o WhatsApp já é conhecido por recusar. Assim o erro chega no campo certo, em vez de um template `failed` minutos depois. O campo `error.param` diz qual parte da requisição falhou.\n\n| Regra | Erro e `error.param` |\n| --- | --- |\n| O nome usa só `a-z`, `0-9` e `_`, até 512 caracteres | `template_name_invalid`, `name` |\n| O corpo tem até 1024 caracteres | `template_components_invalid`, `body_text` |\n| As variáveis são numeradas em sequência a partir de `{{1}}` | `template_variables_invalid` |\n| O corpo não começa nem termina com uma variável `{{n}}` | `template_variables_invalid` |\n| O cabeçalho de texto tem até 60 caracteres e uma variável | `template_components_invalid`, `components.header` |\n| O rodapé tem até 60 caracteres | `template_components_invalid`, `components.footer` |\n| No máximo 10 botões, 1 de telefone e 2 de URL | `template_components_invalid`, `components.buttons` |\n| Os botões de resposta rápida ficam juntos, sem outros botões no meio | `template_components_invalid`, `components.buttons` |\n| O texto do botão tem até 25 caracteres, a URL até 2000 e o telefone até 20 | `template_components_invalid`, `components.buttons` |\n| A variável `{{1}}` de uma URL fica no fim dela, e a URL não aponta para `api.whatsapp.com` | `template_components_invalid`, `components.buttons` |\n| Um template `authentication` não aceita botões próprios | `template_components_invalid`, `components.buttons` |\n| Cada variável do corpo tem um exemplo | `template_variables_invalid`, `variable_examples` ou `variable_examples.<posição>` |\n| A variável do cabeçalho e a de cada botão de URL têm um exemplo, e quem não tem variável não leva exemplo | `template_variables_invalid`, `components.header.example` ou `components.buttons.<posição>.example` |\n\nO WhatsApp decide a aprovação. Uma regra que a Routa não verifica ainda pode levar a `rejected` ou `failed`.",
         "requestBody": {
           "required": true,
@@ -2177,7 +2177,7 @@
           "Templates"
         ],
         "summary": "Enviar mídia de cabeçalho",
-        "description": "Envia uma imagem, um vídeo ou um documento para usar como cabeçalho de um template. Envie os bytes do arquivo **diretamente no corpo**, com o `Content-Type` do arquivo. O formato é deduzido do tipo.\n\n| Formato | Tipos aceitos | Tamanho máximo |\n| --- | --- | --- |\n| `image` | `image/jpeg`, `image/png` | 5 MB |\n| `video` | `video/mp4` | 16 MB |\n| `document` | `application/pdf` | 100 MB |\n\nUse o `id` retornado em `components.header.media_id` ao submeter o template.\n\nEste arquivo é a amostra que o WhatsApp analisa. Ele não é reaproveitado no envio: cada mensagem leva o próprio arquivo, enviado por [`POST /v1/media`](/api-reference/endpoint/media/upload).",
+        "description": "Envia uma imagem, um vídeo ou um documento para usar como cabeçalho de um template. Envie os bytes do arquivo **diretamente no corpo**, com o `Content-Type` do arquivo. O formato é deduzido do tipo.\n\n| Formato | Tipos aceitos | Tamanho máximo |\n| --- | --- | --- |\n| `image` | `image/jpeg`, `image/png` | 5 MB |\n| `video` | `video/mp4` | 16 MB |\n| `document` | `application/pdf` | 100 MB |\n\nUse o `id` retornado em `components.header.media_id` ao criar o template.\n\nEste arquivo é a amostra que o WhatsApp analisa. Ele não é reaproveitado no envio: cada mensagem leva o próprio arquivo, enviado por [`POST /v1/media`](/api-reference/endpoint/media/upload).",
         "requestBody": {
           "required": true,
           "description": "Os bytes do arquivo, com o `Content-Type` do arquivo (por exemplo `image/png`).",
@@ -4801,7 +4801,7 @@
               "routa",
               "provider"
             ],
-            "description": "Quem criou o template: `routa` para um template submetido pela Routa, `provider` para um que já existia no WhatsApp e foi importado.",
+            "description": "Quem criou o template: `routa` para um template criado pela Routa, `provider` para um que já existia no WhatsApp e foi importado.",
             "example": "routa"
           },
           "read_only": {
