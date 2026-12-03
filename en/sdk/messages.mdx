@@ -23,7 +23,7 @@ console.log(message.id, message.status) // "msg_...", "accepted"
 | Parameter | Description |
 | --- | --- |
 | `channel` | Channel ID (`chan_...`). |
-| `to` | Recipient in E.164. The leading `+` is optional. |
+| `to` | Recipient in E.164. The leading `+` is optional. The `from` of an inbound message works as it came, even a Brazilian mobile without its ninth digit. |
 | `text` | Message body. Mutually exclusive with `template`. |
 | `template` | `{ id, bodyParameters?, headerParameter?, buttonParameters? }`. Mutually exclusive with `text`. |
 | `metadata` | Up to 20 text key-value pairs. |
