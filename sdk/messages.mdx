@@ -23,7 +23,7 @@ console.log(message.id, message.status) // "msg_...", "accepted"
 | Parâmetro | Descrição |
 | --- | --- |
 | `channel` | Id do canal (`chan_...`). |
-| `to` | Destinatário em E.164. O `+` inicial é opcional. |
+| `to` | Destinatário em E.164. O `+` inicial é opcional. O `from` de uma mensagem recebida serve como veio, mesmo um celular brasileiro sem o nono dígito. |
 | `text` | Corpo da mensagem. Mutuamente exclusivo com `template`. |
 | `template` | `{ id, bodyParameters?, headerParameter?, buttonParameters? }`. Mutuamente exclusivo com `text`. |
 | `metadata` | Até 20 pares chave-valor de texto. |
