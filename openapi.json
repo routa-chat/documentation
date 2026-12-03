@@ -89,7 +89,7 @@
                   },
                   "to": {
                     "pattern": "^\\+?[1-9]\\d{1,14}$",
-                    "description": "Destinatário em formato E.164, por exemplo `+5581999999999`. O `+` inicial é opcional. Um valor fora desse formato retorna `request_invalid`; um número que não pode existir no país indicado retorna `invalid_recipient`.",
+                    "description": "Destinatário em formato E.164, por exemplo `+5581999999999`. O `+` inicial é opcional. O número como o WhatsApp o identifica (o `from` de uma mensagem recebida) é aceito como veio, por exemplo um celular brasileiro sem o nono dígito, `558192311225`. Um valor fora desse formato retorna `request_invalid`; um número que não pode existir no país indicado retorna `invalid_recipient`.",
                     "type": "string",
                     "example": "+5581999999999"
                   },
