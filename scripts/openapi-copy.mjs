@@ -106,7 +106,7 @@ export const COPY = {
       },
       request: {
         channel: 'Identificador do canal pelo qual enviar (`chan_...`).',
-        to: 'Destinatário em formato E.164, por exemplo `+5581999999999`. O `+` inicial é opcional. Um valor fora desse formato retorna `request_invalid`; um número que não pode existir no país indicado retorna `invalid_recipient`.',
+        to: 'Destinatário em formato E.164, por exemplo `+5581999999999`. O `+` inicial é opcional. O número como o WhatsApp o identifica (o `from` de uma mensagem recebida) é aceito como veio, por exemplo um celular brasileiro sem o nono dígito, `558192311225`. Um valor fora desse formato retorna `request_invalid`; um número que não pode existir no país indicado retorna `invalid_recipient`.',
         text: 'Corpo da mensagem de texto, com até 4096 caracteres. É ignorado quando a requisição também traz `template`.',
         template: 'Template aprovado a enviar, no lugar de `text`.',
         'template.id': 'Identificador do template (`tmpl_...`). O template precisa estar `approved`.',
