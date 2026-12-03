@@ -42,7 +42,7 @@ const message = await routa.messages.send({
 | Campo | Obrigatório | Descrição |
 | --- | --- | --- |
 | `channel` | Sim | Id do canal (`chan_...`). |
-| `to` | Sim | Destinatário em E.164, por exemplo `+5581999999999`. O `+` inicial é opcional: `5581999999999` também funciona. |
+| `to` | Sim | Destinatário em E.164, por exemplo `+5581999999999`. O `+` inicial é opcional: `5581999999999` também funciona. O número como o WhatsApp o identifica, que é o `from` de uma mensagem recebida, é aceito como veio: um celular brasileiro sem o nono dígito, como `558192311225`, serve para responder a quem escreveu. |
 | `text` | Um entre `text` e `template` | Corpo da mensagem, com até 4096 caracteres. |
 | `template` | Um entre `text` e `template` | Veja [Enviar um template](/guides/send-template-message). |
 | `metadata` | Não | Até 20 pares chave-valor de texto, devolvidos na consulta e nos eventos. |
